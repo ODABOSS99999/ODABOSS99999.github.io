@@ -19,7 +19,8 @@ describe('working turntable',()=>{
   const steps=tower.tower.children.filter(child=>child.name==='spiral-stair-step');
   const shaft=tower.tower.getObjectByName('elevator-shaft')!;
   expect(steps).toHaveLength(38);
-  expect(shaft.position.y).toBeCloseTo(3.98);
+  expect(new T.Box3().setFromObject(shaft).max.y).toBeGreaterThan(8.34);
+  expect(new T.Box3().setFromObject(steps.at(-1)!).max.y).toBeCloseTo(8.34,1);
   const start=tower.car.position.y;
   tower.update(8000,true);
   expect(tower.car.position.y).not.toBeCloseTo(start,2);

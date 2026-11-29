@@ -5,17 +5,6 @@ import { owner, destinations } from './content';
 import type { SectionId } from './content';
 import type { createPaperRoom } from './paperRoom';
 type Props={soundEffect?:(effect:'ring'|'pickup'|'whoosh')=>void;navigate:(id:SectionId)=>void;toggleLamp:()=>void;toggleAudio:()=>void;openIndex:()=>void;playing:boolean;soundEnabled?:boolean;motion:boolean;lighting?:string};
-const roomLabels=[
- {id:'photography',text:'Photos'},
- {id:'about',text:'About'},
- {id:'stats',text:'Stats'},
- {id:'published',text:'Press'},
- {id:'engineering',text:'Projects'},
- {id:'favorites',text:'Favorites'},
- {id:'music',text:'Music'},
- {id:'recommendations',text:'Reviews'},
- {id:'contact',text:'Contact'},
-] as const;
 const localTimeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 export default function SeatedRoom(props:Props){
  const host=useRef<HTMLDivElement>(null),api=useRef<ReturnType<typeof createPaperRoom>|null>(null),latest=useRef(props);latest.current=props;
@@ -56,21 +45,13 @@ export default function SeatedRoom(props:Props){
   return()=>{cancelled=true;container.removeEventListener('webglcontextlost',contextLost,true);dispose();};
  },[]);
  return <section className="seated-room" data-motion={props.motion?'enabled':'disabled'} aria-label="Hand illustrated room from a reading chair">
-  {letterOpen&&<RecommendationLetter onClose={()=>{setLetterOpen(false);requestAnimationFrame(()=>objectsTrigger.current?.focus({preventScroll:true}));}}/>}<InstagramStats open={statsOpen} onClose={()=>setStatsOpen(false)}/><div ref={host} className="seated-canvas">
-   {roomLabels.map(({id,text})=><button key={id} type="button" className="room-hotspot"
-    data-room-hotspot={id} aria-label={actions.find(action=>action.id===id)?.label}
-    style={{visibility:'hidden'}}
-    onFocus={()=>api.current?.focus(id)} onBlur={()=>api.current?.focus(null)}
-    onPointerEnter={event=>{if(event.pointerType==='mouse')api.current?.focus(id);}}
-    onPointerLeave={event=>{if(event.pointerType==='mouse'&&document.activeElement!==event.currentTarget)api.current?.focus(null);}}
-    onClick={()=>api.current?.activate(id)}>{text}<span aria-hidden="true">↗</span></button>)}
-  </div>
+  {letterOpen&&<RecommendationLetter onClose={()=>{setLetterOpen(false);requestAnimationFrame(()=>objectsTrigger.current?.focus({preventScroll:true}));}}/>}<InstagramStats open={statsOpen} onClose={()=>setStatsOpen(false)}/><div ref={host} className="seated-canvas"/>
   {!ready&&!failed&&<p className="room-loading" role="status">Taking a seat…</p>}
   {failed&&<p className="room-loading" role="status">The illustrated room is unavailable. Use the object list to explore.</p>}
   {over&&<span className="seated-tooltip" role="status">{actions.find(a=>a.id===over)?.tip||actions.find(a=>a.id===over)?.label}</span>}
-  <p className="room-instructions" aria-hidden="true"><span>EXPLORE THE PORTFOLIO</span><span>Select a piece or its label · drag to look around</span></p>
+  <p className="room-instructions" aria-hidden="true"><span>EXPLORE THE PORTFOLIO</span><span>Click a piece to open its collection · drag to look around</span></p>
   <div className="mobile-room-intro"><p>McGowen Media</p><span>The library</span></div>
-  <span className="mobile-room-hint">Tap a piece or its label to open it</span>
+  <span className="mobile-room-hint">Tap a piece to open its collection</span>
   <p className="room-clock"><span>Local time</span><time aria-label="Current local time" dateTime={localTime.toISOString()}>{localTimeFormat.format(localTime)}</time></p>
   <nav className="mobile-room-links" aria-label="Explore McGowen Media">
   <div className="mobile-contact"><a className="mobile-photography" href="/photography" onClick={e=>{e.preventDefault();props.navigate('photography');}}>Photography <span aria-hidden="true">↗</span></a><a className="mobile-contact-link" href="/contact" onClick={e=>{e.preventDefault();props.navigate('contact');}}><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M8 5h5l2 7-3 2c2 4 3 5 7 7l2-3 7 2v5c0 2-2 3-4 3C13 27 5 19 5 9c0-2 1-4 3-4Z"/></svg><span>Get in touch<small>{owner.phoneDisplay}</small></span><span aria-hidden="true">↗</span></a></div>

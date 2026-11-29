@@ -1,7 +1,7 @@
 export type RoomView = { yaw: number; pitch: number };
 const radians = Math.PI / 180;
 const roomYawLimit = 72 * radians;
-export const roomRestPitch = 8 * radians;
+export const roomRestPitch = 2 * radians;
 
 export function clampRoomYaw(yaw: number) {
   return Math.max(-roomYawLimit, Math.min(roomYawLimit, yaw));
@@ -13,11 +13,11 @@ export function clampRoomPitch(pitch: number) {
 
 export function getRoomCameraFraming(aspect: number) {
   const width = Math.max(aspect, 0.25);
-  // Use a wide forward view, with a vertical cap for narrow screens.
-  const horizontal = 108 * radians;
-  const fov = Math.min(100, 2 * Math.atan(Math.tan(horizontal / 2) / width) / radians);
-  // On portrait screens, put the chair farther back to keep the side walls in view.
-  const z = Math.min(12.1, Math.max(8.3, 2.1 + 6.6 / (Math.tan(fov * radians / 2) * width)));
+  const horizontal = 86 * radians;
+  const fov = Math.min(84, 2 * Math.atan(Math.tan(horizontal / 2) / width) / radians);
+  // Back up only as far as needed to keep the camera and the butler in portrait.
+  const halfWidthPerUnit = Math.tan(fov * radians / 2) * width;
+  const z = Math.min(9, Math.max(5.45, 5.75 / halfWidthPerUnit - 3.4));
   return { fov, z };
 }
 

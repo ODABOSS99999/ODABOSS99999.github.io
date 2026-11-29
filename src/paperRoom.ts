@@ -22,11 +22,12 @@ type State={motion:boolean;playing:boolean;lighting:string};
 const svg=(body:string,w=320,h=240)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:string|null)=>void,activate:(id:string)=>void,sound:(effect:RoomSound)=>void=()=>{}){
  const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor('#252d28');host.appendChild(renderer.domElement);
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.position.y=1.65;camera.rotation.order='YXZ';
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.position.set(-.3,1.65,0);camera.rotation.order='YXZ';
  const textures:T.Texture[]=[],materials:T.Material[]=[],geometries:T.BufferGeometry[]=[],paperTints:T.MeshBasicMaterial[]=[];
  const texture=(markup:string)=>{const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=960;const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);const img=new Image();img.onload=()=>{if(disposed)return;canvas.getContext('2d')!.drawImage(img,0,0,1280,960);tex.userData.hitPixels=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data;tex.needsUpdate=true;};img.src=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;return tex;};
  const material=(color:string)=>{const m=new T.MeshLambertMaterial({color});materials.push(m);return m;};
- const wood=material('#68452f'),edge=material('#30251f'),wall=material('#354b40'),paper=material('#c9ba95'),ink=material('#303e36'),rug=material('#77534d');
+ const wood=material('#61432f'),edge=material('#362a22'),wall=material('#354b40'),paper=material('#c9ba95'),ink=material('#303e36'),rug=material('#77534d');
+ const millwork=material('#503829'),brassTrim=material('#ad8955');
  function box(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material,parent:T.Object3D=scene){const geo=new T.BoxGeometry(w,h,d);geometries.push(geo);const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh;}
  const items=new Map<string,T.Group>(),base=new Map<string,T.Vector3>();
  function card(id:string,markup:string,x:number,y:number,z:number,w:number,h:number){const g=new T.Group();g.position.set(x,y,z);g.userData.id=id;g.userData.paper=true;const m=new T.MeshBasicMaterial({map:texture(markup),transparent:true,side:T.DoubleSide,depthWrite:false});materials.push(m);paperTints.push(m);const geo=new T.PlaneGeometry(w,h);geometries.push(geo);const mesh=new T.Mesh(geo,m);g.add(mesh);scene.add(g);items.set(id,g);base.set(id,g.position.clone());return g;}
@@ -37,8 +38,8 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  for(const z of [-1.3,9.3])box(0,.025,z,6.6,.012,.045,paper);
  const fireplace=createFireplace(scene,{geometries,materials});
  const luxury=addLuxuryDetails(scene,{geometries,materials});
- // A framed recommendation letter mounted flush to the left wall.
- const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(-6.84,3.55,1.2);letter.rotation.y=Math.PI/2;scene.add(letter);
+ // The recommendation frame fits the recessed panel above the fireplace.
+ const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(-6.275,3.98,-2);letter.rotation.y=Math.PI/2;letter.scale.setScalar(.81);scene.add(letter);
  const letterCanvas=document.createElement('canvas');letterCanvas.width=900;letterCanvas.height=1200;
  const pen=letterCanvas.getContext('2d')!;
  pen.fillStyle='#eee5cf';pen.fillRect(0,0,900,1200);
@@ -64,11 +65,26 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  box(0,0,.061,1.65,2.25,.025,letterMaterial,letter);
  for(const x of [-.9,.9])box(x,0,.07,.10,2.5,.12,wood,letter);
  for(const y of [-1.2,1.2])box(0,y,.07,1.9,.10,.12,wood,letter);
+ for(const x of [-.83,.83])box(x,0,.094,.018,2.27,.035,brassTrim,letter);
+ for(const y of [-1.13,1.13])box(0,y,.094,1.67,.018,.035,brassTrim,letter);
  letter.userData.id='recommendations';items.set('recommendations',letter);base.set('recommendations',letter.position.clone());
- // Shelf bays reserve their entire interior for the featured object.
+ // Closed backs, a continuous plinth, and a cornice make the shelves one built-in cabinet.
  const shelfX=-2.6,shelfZ=-4.55;
- for(const x of [-6.25,-3.8,-1.4,1.05])box(x,2.65,shelfZ+.15,.13,5.2,.75,wood);
- const levels=[.35,1.95,3.55,5.15];for(const y of levels){box(shelfX,y,shelfZ+.1,7.4,.14,.85,wood);box(shelfX,y+.055,shelfZ+.54,7.4,.035,.035,paper);}
+ const shelfBacking=material('#3c4336');
+ box(shelfX,2.66,-4.891,7.45,5.25,.031,shelfBacking);
+ box(shelfX,.14,-4.43,7.48,.32,.98,millwork);
+ box(shelfX,.06,-3.925,7.55,.12,.08,wood);
+ box(shelfX,5.26,-4.44,7.58,.25,1.05,millwork);
+ box(shelfX,5.43,-4.44,7.72,.10,1.12,wood);
+ box(shelfX,5.23,-3.895,7.58,.025,.025,brassTrim);
+ for(const x of [-6.25,-3.8,-1.4,1.05]){
+  box(x,2.72,shelfZ+.15,.15,4.92,.76,wood);
+  box(x,2.72,-3.997,.21,4.92,.06,millwork);
+ }
+ for(const y of [.35,1.95,3.55,5.15]){
+  box(shelfX,y,shelfZ+.1,7.4,.14,.91,wood);
+  box(shelfX,y+.04,-3.981,7.4,.024,.033,brassTrim);
+ }
  const modeled=createRoomObjects(scene,{geometries,materials,textures});
  modeled.forEach((group,id)=>{items.set(id,group);base.set(id,group.position.clone());});
  const receiver=modeled.get('receiver')!;
@@ -146,13 +162,19 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const refreshRecordVisibility=()=>{if(!document.hidden)void refreshRecords();};
  window.addEventListener('focus',refreshRecordVisibility);document.addEventListener('visibilitychange',refreshRecordVisibility);
  const musicTimer=setInterval(()=>void refreshRecords(),60000);
- // The desk is a single grouping: butler behind it, phone and lamp on top.
+ // A continuous counter and paneled front join the return to the room's millwork.
  const deskY=1.16;
- box(3.8,deskY,-2.2,3.7,.16,1.5,wood);box(3.8,.85,-2.2,3.4,.5,1.3,edge);
- for(const x of [2.2,5.4])for(const z of [-2.8,-1.6])box(x,.55,z,.13,1.1,.13,wood);
- // A return against the back wall joins the existing worktop into one corner desk.
- box(5.9,deskY,-3.55,2,.16,2.4,wood);box(5.9,.85,-3.55,1.85,.5,2.4,edge);
- for(const x of [5.2,6.6])for(const z of [-4.45,-2.65])box(x,.55,z,.12,1.1,.12,wood);
+ box(4.42,deskY,-2.2,4.94,.16,1.5,wood);
+ box(5.88,deskY,-3.875,2.02,.16,1.85,wood);
+ box(4.42,.59,-1.59,4.73,1.09,.20,millwork);
+ box(4.42,.08,-1.51,4.83,.16,.26,edge);
+ box(4.42,1.024,-1.468,4.8,.048,.052,brassTrim);
+ box(2.12,.57,-2.26,.16,1.08,1.25,millwork);
+ box(6.77,.57,-3.15,.16,1.08,3.20,millwork);
+ for(const x of [2.91,4.42,5.93]){
+  box(x,.55,-1.48,1.27,.69,.04,edge);
+  box(x,.55,-1.454,1.16,.58,.028,wood);
+ }
  // A dedicated record player bay, bottom left.
  const turntable=createTurntable(scene,{geometries,materials});turntable.body.position.set(-5.02,.64,-4.03);turntable.body.scale.setScalar(.9);
  const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),-5.02,1.2,-3.8,1.2,.8);notes.visible=false;
@@ -173,7 +195,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  }
  // A rolling ladder in front of the shelf rail.
  // Extend the rail into the clear space beside the bookcase for parking.
- box(-2.025,4.95,-3.5,8.65,.055,.06,paper);
+ box(-2.025,4.95,-3.5,8.65,.055,.06,brassTrim);
+ for(const x of [-6.25,-3.8,-1.4,1.05]){
+  box(x,4.95,-3.74,.085,.095,.48,brassTrim);
+ }
+ box(2.22,4.95,-4.22,.085,.095,1.39,brassTrim);
  let pickup=0;
 
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
@@ -199,51 +225,6 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','recommendations','butler']);
  const interactiveItems=new Map([...items].filter(([id])=>contentTargets.has(id)));
  const aliases=(id:string)=>id==='butler'?'contact':id==='shelf-books'?'music':id;
- const labelAnchors:Record<string,T.Vector3>={
-  photography:new T.Vector3(-5.02,5.25,-3.96),
-  about:new T.Vector3(-2.6,5.25,-3.96),
-  stats:new T.Vector3(-.17,5.25,-3.96),
-  published:new T.Vector3(-5.02,1.80,-3.94),
-  engineering:new T.Vector3(-2.6,1.80,-3.94),
-  favorites:new T.Vector3(-.17,1.80,-3.94),
-  music:new T.Vector3(-1.4,.13,-3.92),
-  recommendations:new T.Vector3(-6.77,2.14,1.2),
-  contact:new T.Vector3(3.85,3.65,-2.65),
- };
- const labels=[...host.querySelectorAll<HTMLButtonElement>('[data-room-hotspot]')];
- const projected=new T.Vector3();
- let labelYaw=NaN,labelPitch=NaN,labelWidth=0,labelHeight=0;
- function positionLabels(){
-  const width=host.clientWidth,height=host.clientHeight;
-  if(yaw===labelYaw&&pitch===labelPitch&&width===labelWidth&&height===labelHeight)return;
-  labelYaw=yaw;labelPitch=pitch;labelWidth=width;labelHeight=height;
-  camera.updateMatrixWorld();
-  const occupied:{left:number;top:number;right:number;bottom:number}[]=[];
-  for(const label of labels){
-   const anchor=labelAnchors[label.dataset.roomHotspot!];
-   projected.copy(anchor).project(camera);
-   const x=(projected.x+1)*width/2,y=(1-projected.y)*height/2;
-   const halfWidth=label.offsetWidth/2,halfHeight=label.offsetHeight/2;
-   if(!halfWidth||projected.z< -1||projected.z>1||x<0||x>width||y<38||y>height-38){
-    label.style.visibility='hidden';
-    continue;
-   }
-   const inset=halfWidth+6,step=halfHeight*2+6;
-   // Keep labels close to their objects, even when perspective crowds the shelf.
-   const offsets=[[0,0],[10,0],[-10,0],[20,0],[-20,0],[32,0],[-32,0],[44,0],[-44,0],[0,step],[0,-step]];
-   let placed=false;
-   for(const [dx,dy] of offsets){
-    const left=T.MathUtils.clamp(x+dx,inset,width-inset)-halfWidth,top=y+dy-halfHeight;
-    const right=left+halfWidth*2,bottom=top+halfHeight*2;
-    if(top<18||bottom>height-18||occupied.some(other=>left<other.right+5&&right>other.left-5&&top<other.bottom+5&&bottom>other.top-5))continue;
-    occupied.push({left,top,right,bottom});
-    label.style.transform=`translate(${left+halfWidth}px,${y+dy}px) translate(-50%,-50%)`;
-    placed=true;
-    break;
-   }
-   label.style.visibility=placed?'visible':'hidden';
-  }
- }
  scene.updateMatrixWorld(true);
  let lastPointer:{clientX:number;clientY:number}|null=null;
  function pick(e:{clientX:number;clientY:number}){
@@ -286,8 +267,8 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const leave=()=>{lastPointer=null;focus=null;setHover(null);};
  const cancel=(e:PointerEvent)=>{if(down?.id===e.pointerId){down=null;leave();renderer.domElement.style.cursor='grab';}};
  renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointerleave',leave);renderer.domElement.addEventListener('pointercancel',cancel);renderer.domElement.addEventListener('lostpointercapture',cancel);
- const resize=()=>{const w=host.clientWidth,h=Math.max(host.clientHeight,1),aspect=w/h;renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.setSize(w,h);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);camera.aspect=aspect;const framing=getRoomCameraFraming(aspect);camera.fov=framing.fov;camera.position.z=framing.z;seated.position.z=framing.z;seated.position.y=.12;camera.updateProjectionMatrix();labelYaw=NaN;};const observer=new ResizeObserver(resize);observer.observe(host);resize();
- renderer.setAnimationLoop(time=>{if(disposed)return;if(document.hidden){previousFrame=null;return;}const elapsed=previousFrame===null?0:Math.min(Math.max((time-previousFrame)/1000,0),.05);previousFrame=time;const s=state(),motion=roomMotionEnabled(s.motion,reduced.matches,!document.hidden);if(motion)motionTime+=elapsed*1000;const t=motionTime/1000;const view=advanceRoomView({yaw,pitch},{yaw:targetYaw,pitch:targetPitch},elapsed,motion);yaw=view.yaw;pitch=view.pitch;camera.rotation.set(pitch,-yaw,0);positionLabels();
+ const resize=()=>{const w=host.clientWidth,h=Math.max(host.clientHeight,1),aspect=w/h;renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.setSize(w,h);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);camera.aspect=aspect;const framing=getRoomCameraFraming(aspect);camera.fov=framing.fov;camera.position.z=framing.z;seated.position.set(camera.position.x,.12,framing.z);camera.updateProjectionMatrix();};const observer=new ResizeObserver(resize);observer.observe(host);resize();
+ renderer.setAnimationLoop(time=>{if(disposed)return;if(document.hidden){previousFrame=null;return;}const elapsed=previousFrame===null?0:Math.min(Math.max((time-previousFrame)/1000,0),.05);previousFrame=time;const s=state(),motion=roomMotionEnabled(s.motion,reduced.matches,!document.hidden);if(motion)motionTime+=elapsed*1000;const t=motionTime/1000;const view=advanceRoomView({yaw,pitch},{yaw:targetYaw,pitch:targetPitch},elapsed,motion);yaw=view.yaw;pitch=view.pitch;camera.rotation.set(pitch,-yaw,0);
   if(lastPointer&&!down){focus=null;setHover(pick(lastPointer)?.id||null);}
   const active=over||focus;const selected=active?items.get(active):undefined;outline.selectedObjects=selected?(selected.userData.highlightObjects??[selected]):[];host.dataset.highlighted=active||'';
   items.forEach((g,id)=>{g.position.copy(base.get(id)!);g.rotation.set(0,id==='recommendations'?Math.PI/2:0,0);});

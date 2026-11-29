@@ -12,7 +12,7 @@ it('returns restored focus to Explore without revealing the closed page list', a
   create.mockReturnValue(room);
   const { container } = render(<SeatedRoom navigate={vi.fn()} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Look left' }).hasAttribute('disabled')).toBe(false));
-  expect(screen.getByText('Select a piece or its label · drag to look around')).toBeTruthy();
+  expect(screen.getByText('Click a piece to open its collection · drag to look around')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Reset room view' }).textContent).toBe('Reset view');
   const clock=screen.getByRole('time',{name:'Current local time'});
   expect(clock.textContent).toBe(new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date()));
@@ -34,15 +34,14 @@ it('offers content and leaves the room decor out of its controls', async () => {
   vi.stubGlobal('WebGLRenderingContext', class {});
   create.mockReturnValue(room);
   room.activate.mockClear();
-  const {container}=render(<SeatedRoom navigate={vi.fn()} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
+  const navigate=vi.fn();
+  render(<SeatedRoom navigate={navigate} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Look left' }).hasAttribute('disabled')).toBe(false));
-  const hotspot=container.querySelector<HTMLButtonElement>('[data-room-hotspot="favorites"]')!;
-  expect(hotspot.textContent).toContain('Favorites');
-  fireEvent.click(hotspot);
-  expect(room.activate).toHaveBeenCalledWith('favorites');
   fireEvent.click(screen.getByRole('button',{name:'Explore'}));
   expect(screen.getByRole('button',{name:'Darkroom'})).toBeTruthy();
   expect(screen.queryByRole('button',{name:/fireplace|elevator|ladder/i})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Personal Favorites'}));
+  expect(navigate).toHaveBeenCalledWith('favorites');
 });
 
 it('marks the room motion preference for accessible UI motion styling', async () => {

@@ -13,6 +13,7 @@ export function createFireplace(scene:T.Scene,{geometries,materials}:RoomResourc
  masonry(0,5.59,.025,2.67,.12,.75,trim);
  masonry(0,5.75,.06,2.78,.2,.82,trim);
  masonry(0,5.91,.09,2.9,.12,.88,trim);
+ masonry(0,7.18,-.08,2.32,2.43,.52,stone);
  // Quiet inset above the mantel, using the same warm limestone.
  masonry(0,3.95,.319,2.13,2.55,.025,trim);
  masonry(0,3.95,.337,1.99,2.41,.018,stone);
