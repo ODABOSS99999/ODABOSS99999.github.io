@@ -7,17 +7,17 @@ const create = vi.hoisted(() => vi.fn());
 vi.mock('./paperRoom', () => ({ createPaperRoom: create }));
 afterEach(() => vi.unstubAllGlobals());
 
-it('returns restored focus to Objects without revealing the closed page list', async () => {
+it('returns restored focus to Explore without revealing the closed page list', async () => {
   vi.stubGlobal('WebGLRenderingContext', class {});
   create.mockReturnValue(room);
   const { container } = render(<SeatedRoom navigate={vi.fn()} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Look left' }).hasAttribute('disabled')).toBe(false));
-  expect(screen.getByText('Drag to look · choose an object to explore')).toBeTruthy();
+  expect(screen.getByText('Select a piece or its label · drag to look around')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Reset room view' }).textContent).toBe('Reset view');
   const clock=screen.getByRole('time',{name:'Current local time'});
   expect(clock.textContent).toBe(new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date()));
   expect(Number.isNaN(Date.parse(clock.getAttribute('datetime')||''))).toBe(false);
-  const trigger = screen.getByRole('button', { name: 'Objects' });
+  const trigger = screen.getByRole('button', { name: 'Explore' });
   const contact = container.querySelector<HTMLButtonElement>('#object-contact')!;
   act(() => contact.focus());
   expect(document.activeElement).toBe(trigger);
@@ -30,19 +30,19 @@ it('returns restored focus to Objects without revealing the closed page list', a
   expect(trigger.getAttribute('aria-expanded')).toBe('false');
 });
 
-it('closes the object list after focusing the staircase', async () => {
+it('offers content and leaves the room decor out of its controls', async () => {
   vi.stubGlobal('WebGLRenderingContext', class {});
   create.mockReturnValue(room);
   room.activate.mockClear();
-  render(<SeatedRoom navigate={vi.fn()} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
+  const {container}=render(<SeatedRoom navigate={vi.fn()} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Look left' }).hasAttribute('disabled')).toBe(false));
-  const trigger=screen.getByRole('button',{name:'Objects'});
-  fireEvent.click(trigger);
-  expect(trigger.getAttribute('aria-expanded')).toBe('true');
-  fireEvent.click(screen.getByRole('button',{name:'Spiral staircase and elevator'}));
-  expect(room.activate).toHaveBeenCalledWith('staircase');
-  expect(trigger.getAttribute('aria-expanded')).toBe('false');
-  expect(document.activeElement).toBe(trigger);
+  const hotspot=container.querySelector<HTMLButtonElement>('[data-room-hotspot="favorites"]')!;
+  expect(hotspot.textContent).toContain('Favorites');
+  fireEvent.click(hotspot);
+  expect(room.activate).toHaveBeenCalledWith('favorites');
+  fireEvent.click(screen.getByRole('button',{name:'Explore'}));
+  expect(screen.getByRole('button',{name:'Darkroom'})).toBeTruthy();
+  expect(screen.queryByRole('button',{name:/fireplace|elevator|ladder/i})).toBeNull();
 });
 
 it('marks the room motion preference for accessible UI motion styling', async () => {

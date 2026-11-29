@@ -15,7 +15,7 @@ describe('Minecraft profile', () => {
     const external = vi.spyOn(window, 'open').mockImplementation(() => null);
     const navigate = vi.fn();
     render(<SeatedRoom navigate={navigate} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={false}/>);
-    await user.click(screen.getByRole('button', { name: /Framed recommendation letter/ }));
+    await user.click(screen.getByRole('button', { name: /Client testimonials/ }));
     expect(screen.getByRole('dialog', { name: /Letters of recommendation/ }).hasAttribute('open')).toBe(true);
     expect(external).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();

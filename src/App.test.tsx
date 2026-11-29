@@ -28,7 +28,7 @@ describe('library navigation', () => {
     await waitFor(()=>expect(document.activeElement).toBe(heading));
     await user.click(screen.getByRole('button',{name:`Exit ${destination.title} and return to library`}));
     await waitFor(()=>expect(location.pathname).toBe('/'));
-    await waitFor(()=>expect(document.activeElement).toBe(screen.getByRole('button',{name:'Objects'})));
+    await waitFor(()=>expect(document.activeElement).toBe(screen.getByRole('button',{name:'Explore'})));
   });
   it('opens a linked collection directly and supports browser Back',async()=>{
     const user=userEvent.setup();history.replaceState({},'', '/engineering');render(<App/>);
@@ -40,19 +40,19 @@ describe('library navigation', () => {
     await waitFor(()=>expect(location.pathname).toBe('/engineering'));
   });
 });
-describe('physical room controls',()=>{
-  it('mutes audio using the record player',async()=>{
+describe('room menu controls',()=>{
+  it('mutes room ambience from the menu',async()=>{
     history.replaceState({},'', '/');const user=userEvent.setup();render(<App/>);
     await waitFor(()=>expect(audio.start).toHaveBeenCalled());
     await user.click(screen.getByRole('button',{name:'Mute room ambience'}));
     expect(audio.pause).toHaveBeenCalled();
   });
-  it('switches the physical lamp and immediately refreshes posts on every click',async()=>{
+  it('switches the darkroom and immediately refreshes posts on every click',async()=>{
     const refresh=vi.spyOn(instagramMedia,'refreshRecentPosts').mockResolvedValue(null);
     history.replaceState({},'', '/');const user=userEvent.setup();const {container}=render(<App/>);
-    await user.click(screen.getByRole('button',{name:'Lamp switch: toggle Lamplight and Darkroom'}));
+    await user.click(screen.getByRole('button',{name:'Darkroom'}));
     expect(container.firstElementChild?.getAttribute('data-lighting')).toBe('darkroom');
-    await user.click(screen.getByRole('button',{name:'Lamp switch: toggle Lamplight and Darkroom'}));
+    await user.click(screen.getByRole('button',{name:'Darkroom'}));
     expect(container.firstElementChild?.getAttribute('data-lighting')).toBe('lamplight');
     expect(refresh).toHaveBeenCalledTimes(2);refresh.mockRestore();
   });

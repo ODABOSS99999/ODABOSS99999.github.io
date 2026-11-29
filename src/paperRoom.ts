@@ -13,7 +13,6 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {createRoomObjects} from './roomObjects3D';
 import { addLuxuryDetails, createTurntable } from './luxuryRoom';
 import { createFireplace } from './Fireplace';
-import { ShelfLadder, shelfLadderBounds } from './ShelfLadder';
 import { loadInstagramSnapshot } from './instagramMedia';
 import { pickRoomItem } from './roomHitTargets';
 import { blendLight, createLightingTransition } from './roomLighting';
@@ -21,7 +20,7 @@ import type { LightingWeights } from './roomLighting';
 import { advanceRoomView, clampRoomPitch, clampRoomYaw, getRoomCameraFraming, roomMotionEnabled, roomRestPitch } from './roomCamera';
 type State={motion:boolean;playing:boolean;lighting:string};
 const svg=(body:string,w=320,h=240)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
-export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:string|null)=>void,activate:(id:string)=>void,announce:(message:string)=>void=()=>{},sound:(effect:RoomSound)=>void=()=>{}){
+export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:string|null)=>void,activate:(id:string)=>void,sound:(effect:RoomSound)=>void=()=>{}){
  const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor('#252d28');host.appendChild(renderer.domElement);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.position.y=1.65;camera.rotation.order='YXZ';
  const textures:T.Texture[]=[],materials:T.Material[]=[],geometries:T.BufferGeometry[]=[],paperTints:T.MeshBasicMaterial[]=[];
@@ -36,9 +35,8 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  for(let x=-7;x<7;x+=.7)box(x,.001,0,.018,.008,27,edge);
  box(0,.012,4,7,.018,11,rug);for(const x of [-3.3,3.3])box(x,.025,4,.045,.012,10.6,paper);
  for(const z of [-1.3,9.3])box(0,.025,z,6.6,.012,.045,paper);
- const fireplace=createFireplace(scene,{geometries,materials});items.set('fireplace',fireplace.body);base.set('fireplace',fireplace.body.position.clone());host.dataset.fireplace='lit';
+ const fireplace=createFireplace(scene,{geometries,materials});
  const luxury=addLuxuryDetails(scene,{geometries,materials});
- items.set('staircase',luxury.staircase);base.set('staircase',luxury.staircase.position.clone());
  // A framed recommendation letter mounted flush to the left wall.
  const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(-6.84,3.55,1.2);letter.rotation.y=Math.PI/2;scene.add(letter);
  const letterCanvas=document.createElement('canvas');letterCanvas.width=900;letterCanvas.height=1200;
@@ -156,7 +154,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  box(5.9,deskY,-3.55,2,.16,2.4,wood);box(5.9,.85,-3.55,1.85,.5,2.4,edge);
  for(const x of [5.2,6.6])for(const z of [-4.45,-2.65])box(x,.55,z,.12,1.1,.12,wood);
  // A dedicated record player bay, bottom left.
- const turntable=createTurntable(scene,{geometries,materials});turntable.body.position.set(-5.02,.64,-4.03);turntable.body.scale.setScalar(.9);items.set('record',turntable.body);base.set('record',turntable.body.position.clone());
+ const turntable=createTurntable(scene,{geometries,materials});turntable.body.position.set(-5.02,.64,-4.03);turntable.body.scale.setScalar(.9);
  const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),-5.02,1.2,-3.8,1.2,.8);notes.visible=false;
  // Visible knees, shoes and chair arms make this a seated first-person view.
  const seated=new T.Group();scene.add(seated);
@@ -176,8 +174,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  // A rolling ladder in front of the shelf rail.
  // Extend the rail into the clear space beside the bookcase for parking.
  box(-2.025,4.95,-3.5,8.65,.055,.06,paper);
- const ladder=modeled.get('ladder')!;let ladderRight=true,pickup=0;
- const shelfLadder=new ShelfLadder(id=>{host.removeAttribute('aria-busy');announce('Opening the selected collection.');activate(id);});
+ let pickup=0;
 
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.round(1024*h/w);const context=canvas.getContext('2d')!;context.fillStyle='#30251f';context.fillRect(0,0,canvas.width,canvas.height);
@@ -199,9 +196,54 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const ambientColors=palette('#eee3c8','#eee3c8','#ff3730'),sunColors=palette('#ffe0ad','#ffe0ad','#ff241c'),paperColors=palette('#ffffff','#ffe8c5','#e56e63'),backgroundColors=palette('#889381','#394238','#292329');
  const paperColor=new T.Color(),backgroundColor=new T.Color();
  const blendColor=(out:T.Color,colors:readonly T.Color[],weights:LightingWeights)=>out.setRGB(blendLight(weights,colors[0].r,colors[1].r,colors[2].r),blendLight(weights,colors[0].g,colors[1].g,colors[2].g),blendLight(weights,colors[0].b,colors[1].b,colors[2].b));
- // The phone remains scenery and an animation prop; only the butler is interactive.
- const contactTargets=new Map([...items].filter(([id])=>id!=='contact'&&id!=='receiver'));
- const aliases=(id:string)=>id==='butler'?'contact':id==='device'?'engineering':id==='vinyl'?'record':id==='shelf-books'?'music':id;
+ const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','recommendations','butler']);
+ const interactiveItems=new Map([...items].filter(([id])=>contentTargets.has(id)));
+ const aliases=(id:string)=>id==='butler'?'contact':id==='shelf-books'?'music':id;
+ const labelAnchors:Record<string,T.Vector3>={
+  photography:new T.Vector3(-5.02,5.25,-3.96),
+  about:new T.Vector3(-2.6,5.25,-3.96),
+  stats:new T.Vector3(-.17,5.25,-3.96),
+  published:new T.Vector3(-5.02,1.80,-3.94),
+  engineering:new T.Vector3(-2.6,1.80,-3.94),
+  favorites:new T.Vector3(-.17,1.80,-3.94),
+  music:new T.Vector3(-1.4,.13,-3.92),
+  recommendations:new T.Vector3(-6.77,2.14,1.2),
+  contact:new T.Vector3(3.85,3.65,-2.65),
+ };
+ const labels=[...host.querySelectorAll<HTMLButtonElement>('[data-room-hotspot]')];
+ const projected=new T.Vector3();
+ let labelYaw=NaN,labelPitch=NaN,labelWidth=0,labelHeight=0;
+ function positionLabels(){
+  const width=host.clientWidth,height=host.clientHeight;
+  if(yaw===labelYaw&&pitch===labelPitch&&width===labelWidth&&height===labelHeight)return;
+  labelYaw=yaw;labelPitch=pitch;labelWidth=width;labelHeight=height;
+  camera.updateMatrixWorld();
+  const occupied:{left:number;top:number;right:number;bottom:number}[]=[];
+  for(const label of labels){
+   const anchor=labelAnchors[label.dataset.roomHotspot!];
+   projected.copy(anchor).project(camera);
+   const x=(projected.x+1)*width/2,y=(1-projected.y)*height/2;
+   const halfWidth=label.offsetWidth/2,halfHeight=label.offsetHeight/2;
+   if(!halfWidth||projected.z< -1||projected.z>1||x<0||x>width||y<38||y>height-38){
+    label.style.visibility='hidden';
+    continue;
+   }
+   const inset=halfWidth+6,step=halfHeight*2+6;
+   // Keep labels close to their objects, even when perspective crowds the shelf.
+   const offsets=[[0,0],[10,0],[-10,0],[20,0],[-20,0],[32,0],[-32,0],[44,0],[-44,0],[0,step],[0,-step]];
+   let placed=false;
+   for(const [dx,dy] of offsets){
+    const left=T.MathUtils.clamp(x+dx,inset,width-inset)-halfWidth,top=y+dy-halfHeight;
+    const right=left+halfWidth*2,bottom=top+halfHeight*2;
+    if(top<18||bottom>height-18||occupied.some(other=>left<other.right+5&&right>other.left-5&&top<other.bottom+5&&bottom>other.top-5))continue;
+    occupied.push({left,top,right,bottom});
+    label.style.transform=`translate(${left+halfWidth}px,${y+dy}px) translate(-50%,-50%)`;
+    placed=true;
+    break;
+   }
+   label.style.visibility=placed?'visible':'hidden';
+  }
+ }
  scene.updateMatrixWorld(true);
  let lastPointer:{clientX:number;clientY:number}|null=null;
  function pick(e:{clientX:number;clientY:number}){
@@ -209,27 +251,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   if(!r.width||!r.height||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return null;
   pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   camera.updateMatrixWorld();scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);
-  return pickRoomItem(ray,scene,contactTargets);
+  return pickRoomItem(ray,scene,interactiveItems);
  }
  const setHover=(id:string|null)=>{if(id===over)return;over=id;if(id==='butler'&&state().motion&&!reduced.matches)sound('ring');hover(over?aliases(over):null);renderer.domElement.style.cursor=over?'pointer':'grab';};
- const shelfItems=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books']);
- function action(raw:string,hitX?:number){
+ function action(raw:string){
   const id=aliases(raw),motion=roomMotionEnabled(state().motion,reduced.matches,!document.hidden);
-  if(raw==='staircase'){
-   const {x,z}=luxury.staircase.position;
-   const depth=camera.position.z-z;
-   targetYaw=clampRoomYaw(Math.atan2(x-camera.position.x,depth));
-   targetPitch=clampRoomPitch(Math.atan2(4.2-camera.position.y,Math.hypot(x-camera.position.x,depth)));
-   announce('Looking toward the spiral staircase and elevator.');
-   return;
-  }
-  if(id==='fireplace'){const lit=fireplace.toggle();host.dataset.fireplace=lit?'lit':'out';announce(lit?'Fire lit.':'Fire extinguished.');activate('fireplace');return;}
-  if(raw==='ladder'){if(motion)sound('whoosh');ladderRight=!ladderRight;host.removeAttribute('aria-busy');shelfLadder.move(null,ladderRight?shelfLadderBounds.max:shelfLadderBounds.min,motionTime,motion);return;}
-  if(shelfItems.has(raw)){
-   const x=(raw==='music'||raw==='shelf-books')?(hitX??-2.6):(base.get(raw)?.x??-2.6);let target=T.MathUtils.clamp(x-.85,shelfLadderBounds.min,shelfLadderBounds.max);
-   if(Math.abs(target-shelfLadder.x)<.2)target=T.MathUtils.clamp(x+.65,shelfLadderBounds.min,shelfLadderBounds.max);
-   if(motion)sound('whoosh');host.setAttribute('aria-busy','true');announce('The ladder is moving to your selection.');shelfLadder.move(id,target,motionTime,motion);return;
-  }
   if(id==='contact'){if(pickup)return;sound('ring');sound('pickup');if(motion){pickup=motionTime;return;}}activate(id);
  }
  const press=(e:PointerEvent)=>{
@@ -255,17 +281,16 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   if(down?.id!==e.pointerId)return;
   down=null;
   renderer.domElement.style.cursor=over?'pointer':'grab';
-  if(!moved){const hit=pick(e);if(hit)action(hit.id,hit.x);}
+  if(!moved){const hit=pick(e);if(hit)action(hit.id);}
  };
  const leave=()=>{lastPointer=null;focus=null;setHover(null);};
  const cancel=(e:PointerEvent)=>{if(down?.id===e.pointerId){down=null;leave();renderer.domElement.style.cursor='grab';}};
  renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointerleave',leave);renderer.domElement.addEventListener('pointercancel',cancel);renderer.domElement.addEventListener('lostpointercapture',cancel);
- const resize=()=>{const w=host.clientWidth,h=Math.max(host.clientHeight,1),aspect=w/h;renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.setSize(w,h);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);camera.aspect=aspect;const framing=getRoomCameraFraming(aspect);camera.fov=framing.fov;camera.position.z=framing.z;seated.position.z=framing.z;seated.position.y=.12;camera.updateProjectionMatrix();};const observer=new ResizeObserver(resize);observer.observe(host);resize();
- renderer.setAnimationLoop(time=>{if(disposed)return;if(document.hidden){previousFrame=null;return;}const elapsed=previousFrame===null?0:Math.min(Math.max((time-previousFrame)/1000,0),.05);previousFrame=time;const s=state(),motion=roomMotionEnabled(s.motion,reduced.matches,!document.hidden);if(motion)motionTime+=elapsed*1000;const t=motionTime/1000;const view=advanceRoomView({yaw,pitch},{yaw:targetYaw,pitch:targetPitch},elapsed,motion);yaw=view.yaw;pitch=view.pitch;camera.rotation.set(pitch,-yaw,0);
+ const resize=()=>{const w=host.clientWidth,h=Math.max(host.clientHeight,1),aspect=w/h;renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.setSize(w,h);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);camera.aspect=aspect;const framing=getRoomCameraFraming(aspect);camera.fov=framing.fov;camera.position.z=framing.z;seated.position.z=framing.z;seated.position.y=.12;camera.updateProjectionMatrix();labelYaw=NaN;};const observer=new ResizeObserver(resize);observer.observe(host);resize();
+ renderer.setAnimationLoop(time=>{if(disposed)return;if(document.hidden){previousFrame=null;return;}const elapsed=previousFrame===null?0:Math.min(Math.max((time-previousFrame)/1000,0),.05);previousFrame=time;const s=state(),motion=roomMotionEnabled(s.motion,reduced.matches,!document.hidden);if(motion)motionTime+=elapsed*1000;const t=motionTime/1000;const view=advanceRoomView({yaw,pitch},{yaw:targetYaw,pitch:targetPitch},elapsed,motion);yaw=view.yaw;pitch=view.pitch;camera.rotation.set(pitch,-yaw,0);positionLabels();
   if(lastPointer&&!down){focus=null;setHover(pick(lastPointer)?.id||null);}
   const active=over||focus;const selected=active?items.get(active):undefined;outline.selectedObjects=selected?(selected.userData.highlightObjects??[selected]):[];host.dataset.highlighted=active||'';
-  items.forEach((g,id)=>{g.position.copy(base.get(id)!);g.rotation.set(0,id==='recommendations'||id==='fireplace'?Math.PI/2:0,0);});
-  shelfLadder.update(motionTime,motion);ladder.position.x=shelfLadder.x;host.dataset.ladderState=shelfLadder.moving?'moving':'idle';host.dataset.ladderX=shelfLadder.x.toFixed(3);
+  items.forEach((g,id)=>{g.position.copy(base.get(id)!);g.rotation.set(0,id==='recommendations'?Math.PI/2:0,0);});
   fireplace.update(motionTime,motion);
   turntable.update(motionTime,s.playing,motion);
   modeled.get('engineering')?.userData.updateScreen?.(motionTime,motion);
