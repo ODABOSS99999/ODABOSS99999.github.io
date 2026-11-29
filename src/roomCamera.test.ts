@@ -1,10 +1,13 @@
 import { expect, it } from 'vitest';
-import { advanceRoomView, clampRoomYaw, getRoomCameraFraming, roomMotionEnabled } from './roomCamera';
+import { advanceRoomView, clampRoomPitch, clampRoomYaw, getRoomCameraFraming, roomMotionEnabled } from './roomCamera';
 
 it('keeps the expanded room view within its reachable yaw range', () => {
-  expect(clampRoomYaw(-2)).toBe(-1.05);
-  expect(clampRoomYaw(2)).toBe(1.05);
+  const degrees = 180 / Math.PI;
+  expect(clampRoomYaw(-2) * degrees).toBeCloseTo(-72);
+  expect(clampRoomYaw(2) * degrees).toBeCloseTo(72);
   expect(clampRoomYaw(0.3)).toBe(0.3);
+  expect(clampRoomPitch(-2) * degrees).toBeCloseTo(-55);
+  expect(clampRoomPitch(2) * degrees).toBeCloseTo(60);
 });
 
 it('eases room turns toward their target and respects reduced motion', () => {
@@ -19,14 +22,18 @@ it('eases room turns toward their target and respects reduced motion', () => {
   expect(advanceRoomView(current, target, 1 / 60, false)).toEqual(target);
 });
 
-it('frames a portrait room more openly while keeping its seated foreground', () => {
-  const phone = getRoomCameraFraming(390 / 844);
-  const desktop = getRoomCameraFraming(1440 / 900);
-  expect(phone.portrait).toBe(true);
+it('preserves the wide desktop view and frames the room within a portrait viewport', () => {
+  const desktopAspect = 1440 / 900;
+  const phoneAspect = 390 / 734;
+  const desktop = getRoomCameraFraming(desktopAspect);
+  const phone = getRoomCameraFraming(phoneAspect);
+  const horizontal = 2 * Math.atan(Math.tan(desktop.fov * Math.PI / 360) * desktopAspect);
+  expect(horizontal * 180 / Math.PI).toBeCloseTo(108);
   expect(phone.fov).toBeGreaterThan(desktop.fov);
-  expect(phone.z).toBeLessThan(12.2);
-  expect(phone.seatScale).toBeGreaterThan(0.65);
-  expect(desktop).toMatchObject({ portrait: false, fov: 57, z: 6.8, seatScale: 1 });
+  expect(phone.fov).toBeLessThanOrEqual(100);
+  expect(phone.z).toBeGreaterThan(desktop.z);
+  expect(phone.z).toBeLessThan(13);
+  expect((phone.z - .95) * Math.tan(phone.fov * Math.PI / 360) * phoneAspect).toBeGreaterThan(5.45 + 1.38);
 });
 
 it('animates only when site motion is enabled, motion is not reduced, and the page is visible', () => {

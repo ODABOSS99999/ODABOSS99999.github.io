@@ -368,7 +368,7 @@ html,body,#root{width:100%;height:100%;overflow:hidden}
  .mobile-room-links .seated-controls button{color:#303e36}
  .mobile-room-links .seated-controls button:hover:not(:disabled){background:#304d3c12;border-color:#304d3c35}
  .mobile-room-links .seated-controls button:focus-visible{outline-color:#304d3c}
- .mobile-room-links .seated-controls{position:relative;left:auto;right:auto;bottom:auto;transform:none;display:flex;justify-content:initial;gap:2px;width:100%;max-width:none;min-height:54px;margin-top:8px;padding:4px 80px 4px 4px;box-sizing:border-box}
+ .mobile-room-links .seated-controls{background:transparent;box-shadow:none;backdrop-filter:none;position:relative;left:auto;right:auto;bottom:auto;transform:none;display:flex;justify-content:initial;gap:2px;width:100%;max-width:none;min-height:54px;margin-top:8px;padding:4px 80px 4px 4px;box-sizing:border-box}
  .mobile-room-links .seated-controls button{flex:0 0 44px;min-width:44px;padding-inline:4px}
  .mobile-room-links .seated-controls button:nth-child(2){flex:1 1 auto;min-width:0}
  .mobile-room-links .seated-controls button:last-child{position:absolute;top:5px;right:4px;width:72px;flex:none}

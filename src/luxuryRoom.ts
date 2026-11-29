@@ -52,6 +52,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
   }
  }
  wainscot(13.8,0,-4.84,0);
+ wainscot(13.8,0,12.84,Math.PI);
  wainscot(17.84,-6.84,4.08,Math.PI/2,[4.8,7.36]);
  wainscot(17.84,6.84,4.08,-Math.PI/2);
  // Minecraft-inspired night sky, built from crisp square geometry.
@@ -105,7 +106,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
 
 export function createSpiralElevator(scene:T.Scene,resources:RoomResources){
  const {geometries,materials}=resources;
- const tower=new T.Group();tower.name='spiral-staircase-elevator';tower.userData.id='staircase';tower.position.set(-5.35,0,4.25);scene.add(tower);
+ const tower=new T.Group();tower.name='spiral-staircase-elevator';tower.userData.id='staircase';tower.position.set(5.45,0,.95);scene.add(tower);
  function mat(color:string,metalness=0,roughness=.65,transparent=false,opacity=1){
   const m=new T.MeshStandardMaterial({color,metalness,roughness,transparent,opacity,depthWrite:!transparent});materials.push(m);return m;
  }
