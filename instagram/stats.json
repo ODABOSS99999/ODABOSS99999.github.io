@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-11-29T08:53:33.000Z",
-  "followers": 4845,
-  "posts": 507,
+  "checkedAt": "2026-11-29T17:56:55.000Z",
+  "followers": 4843,
+  "posts": 508,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -295,7 +295,7 @@
     },
     {
       "date": "2026-11-28",
-      "count": 0
+      "count": 1
     }
   ],
   "followerHistory": [
@@ -790,6 +790,10 @@
     {
       "date": "2026-11-29T08:53:33.000Z",
       "count": 4845
+    },
+    {
+      "date": "2026-11-29T17:56:55.000Z",
+      "count": 4843
     }
   ],
   "trackedPosts": [
@@ -4710,6 +4714,12 @@
       "timestamp": "2026-11-28T12:31:28.000Z",
       "caption": "🪵",
       "permalink": "https://www.instagram.com/p/DgSQq36BsgE/"
+    },
+    {
+      "id": "17958157776320477",
+      "timestamp": "2026-11-29T14:15:30.000Z",
+      "caption": "🌳",
+      "permalink": "https://www.instagram.com/p/DgVBWJdPdVZ/"
     }
   ]
 }

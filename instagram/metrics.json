@@ -3,7 +3,7 @@
   "account": "mcgowen_media",
   "source": "Windsor.ai / Instagram",
   "scope": "instagram-organic-media",
-  "fetchedAt": "2026-11-29T08:53:20.499Z",
+  "fetchedAt": "2026-11-29T17:56:46.267Z",
   "posts": [
     {
       "id": "17948663019273239",
@@ -5170,8 +5170,8 @@
       "permalink": "https://www.instagram.com/p/DgAcZgQhLOd/",
       "likes": 29,
       "comments": 7,
-      "views": 952,
-      "checkedAt": "2026-11-27T10:58:21.000Z"
+      "views": 993,
+      "checkedAt": "2026-11-29T17:56:46.000Z"
     },
     {
       "id": "18120151223139437",
@@ -5216,26 +5216,34 @@
     {
       "id": "18063497216801432",
       "permalink": "https://www.instagram.com/p/DgNNCjeG3QW/",
-      "likes": 47,
+      "likes": 48,
       "comments": 4,
-      "views": 1996,
-      "checkedAt": "2026-11-29T08:53:20.000Z"
+      "views": 2023,
+      "checkedAt": "2026-11-29T17:56:46.000Z"
     },
     {
       "id": "18648843097049041",
       "permalink": "https://www.instagram.com/p/DgQTRCsPvVk/",
       "likes": 23,
       "comments": 2,
-      "views": 750,
-      "checkedAt": "2026-11-29T08:53:20.000Z"
+      "views": 762,
+      "checkedAt": "2026-11-29T17:56:46.000Z"
     },
     {
       "id": "18607291762066186",
       "permalink": "https://www.instagram.com/p/DgSQq36BsgE/",
+      "likes": 13,
+      "comments": 2,
+      "views": 612,
+      "checkedAt": "2026-11-29T17:56:46.000Z"
+    },
+    {
+      "id": "17958157776320477",
+      "permalink": "https://www.instagram.com/p/DgVBWJdPdVZ/",
       "likes": 12,
       "comments": 2,
-      "views": 594,
-      "checkedAt": "2026-11-29T08:53:20.000Z"
+      "views": 286,
+      "checkedAt": "2026-11-29T17:56:46.000Z"
     }
   ]
 }
