@@ -34,7 +34,19 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  // Full room, seen at seated eye height; no orbiting dollhouse camera.
  box(0,-.12,0,14,.2,28,wood);box(0,4.2,-5,14,8.4,.18,wall);box(0,4.2,13,14,8.4,.18,wall);box(-7,4.2,4,.18,8.4,18,wall);box(7,4.2,4,.18,8.4,18,wall);
  for(let x=-7;x<7;x+=.7)box(x,.001,0,.018,.008,27,edge);
- box(0,.012,4,7,.018,11,rug);for(const x of [-3.3,3.3])box(x,.025,4,.045,.012,10.6,paper);
+ const weave=document.createElement('canvas');weave.width=weave.height=32;
+ const yarn=weave.getContext('2d')!;
+ yarn.fillStyle='#f9f4eb';yarn.fillRect(0,0,32,32);
+ for(let i=0;i<32;i+=4){
+  yarn.fillStyle='#ebe3d9';yarn.fillRect(i,0,1,32);yarn.fillRect(0,i,32,1);
+  yarn.fillStyle='#fffaf2';yarn.fillRect(i+1,0,1,32);yarn.fillRect(0,i+1,32,1);
+ }
+ const rugWeave=new T.CanvasTexture(weave);rugWeave.colorSpace=T.SRGBColorSpace;
+ rugWeave.wrapS=rugWeave.wrapT=T.RepeatWrapping;rugWeave.repeat.set(23,36);
+ rugWeave.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ textures.push(rugWeave);
+ const wovenRug=rug.clone();wovenRug.map=rugWeave;materials.push(wovenRug);
+ box(0,.012,4,7,.018,11,wovenRug);for(const x of [-3.3,3.3])box(x,.025,4,.045,.012,10.6,paper);
  for(const z of [-1.3,9.3])box(0,.025,z,6.6,.012,.045,paper);
  const fireplace=createFireplace(scene,{geometries,materials});
  const luxury=addLuxuryDetails(scene,{geometries,materials});
@@ -85,6 +97,25 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   box(shelfX,y,shelfZ+.1,7.4,.14,.91,wood);
   box(shelfX,y+.04,-3.981,7.4,.024,.033,brassTrim);
  }
+ // Recess the display lights under the shelf lips so their pools fall on the pieces.
+ const shelfDiffuser=new T.MeshStandardMaterial({color:'#c0a780',emissive:'#ffd79d',emissiveIntensity:0,roughness:.74});
+ materials.push(shelfDiffuser);
+ const displayLights:T.SpotLight[]=[];
+ for(const x of [-5.02,-2.6,-.17])for(const y of [5.055,3.455]){
+  box(x,y,-3.982,.92,.056,.14,brassTrim);
+  box(x,y-.032,-3.982,.80,.015,.10,shelfDiffuser);
+  const light=new T.SpotLight('#ffdcab',0,2.35,.83,.90,2);
+  light.position.set(x,y-.045,-3.94);
+  light.target.position.set(x,y-1.25,-4.42);
+  displayLights.push(light);
+  scene.add(light,light.target);
+ }
+ box(-6.195,5.075,-2,.23,.06,.86,brassTrim);
+ box(-6.17,5.038,-2,.14,.018,.75,shelfDiffuser);
+ const pictureLight=new T.SpotLight('#ffdcab',0,2.35,.71,.88,2);
+ pictureLight.position.set(-6.08,5.02,-2);
+ pictureLight.target.position.set(-6.29,4.08,-2);
+ scene.add(pictureLight,pictureLight.target);
  const modeled=createRoomObjects(scene,{geometries,materials,textures});
  modeled.forEach((group,id)=>{items.set(id,group);base.set(id,group.position.clone());});
  const receiver=modeled.get('receiver')!;
@@ -280,8 +311,12 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   if(pickup){const p=Math.min((motionTime-pickup)/650,1);receiver.position.y+=p*.4;receiver.rotation.z=p*.28;if(p===1){pickup=0;activate('contact');}}
   else if(motion&&active==='butler')receiver.rotation.z=Math.sin(t*22)*.025;
   const light=lighting.update(s.lighting,motionTime,motion);blendColor(ambient.color,ambientColors,light);blendColor(sun.color,sunColors,light);ambient.intensity=blendLight(light,2.8,1.8,.7);sun.intensity=blendLight(light,1.6,1,.3);
+  const displayIntensity=blendLight(light,.08,1.7,0);
+  displayLights.forEach(lamp=>{lamp.intensity=displayIntensity;});
+  pictureLight.intensity=displayIntensity*.28;
+  shelfDiffuser.emissiveIntensity=blendLight(light,.09,.65,0);
   // Tint only the illustrated cards; actual photographs retain their source colors.
-  blendColor(paperColor,paperColors,light);paperTints.forEach(material=>material.color.copy(paperColor));renderer.setClearColor(blendColor(backgroundColor,backgroundColors,light));luxury.update(light,motionTime,motion);lampLight.intensity=blendLight(light,.4,3,0);if(bulb)bulb.emissiveIntensity=blendLight(light,.4,1.5,0);if(selected)composer.render();else renderer.render(scene,camera);
+  blendColor(paperColor,paperColors,light);paperTints.forEach(material=>material.color.copy(paperColor));renderer.setClearColor(blendColor(backgroundColor,backgroundColors,light));luxury.update(light,motionTime,motion);lampLight.intensity=blendLight(light,.4,4.2,0);if(bulb)bulb.emissiveIntensity=blendLight(light,.4,1.5,0);if(selected)composer.render();else renderer.render(scene,camera);
  });
  return{activate:action,focus:(id:string|null)=>{if(id==='contact'&&roomMotionEnabled(state().motion,reduced.matches,!document.hidden))sound('ring');focus=id==='contact'?'butler':id;lastPointer=null;over=null;hover(id);},look:(delta:number)=>{targetYaw=clampRoomYaw(targetYaw+delta);},reset:()=>{targetYaw=0;targetPitch=roomRestPitch;},dispose:()=>{disposed=true;unsubscribeRecords();musicRequest?.abort();clearInterval(musicTimer);window.removeEventListener('focus',refreshRecordVisibility);document.removeEventListener('visibilitychange',refreshRecordVisibility);clearInterval(statsTimer);window.removeEventListener(followerRatingsPreferenceEvent,refreshRatingPreference);window.removeEventListener('focus',refreshBoard);document.removeEventListener('visibilitychange',refreshBoard);renderer.setAnimationLoop(null);observer.disconnect();renderer.domElement.removeEventListener('pointerdown',press);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',release);renderer.domElement.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('pointercancel',cancel);renderer.domElement.removeEventListener('lostpointercapture',cancel);textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());outline.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();}};
 }
