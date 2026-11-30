@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-11-30T09:56:09.981Z",
+  "fetchedAt": "2026-11-30T23:27:19.880Z",
   "posts": [
+    {
+      "id": "18122219966100952",
+      "caption": "🐱",
+      "permalink": "https://www.instagram.com/p/DgXWihNm2JK/",
+      "timestamp": "2026-11-30T11:58:47.000Z",
+      "mediaType": "CAROUSEL_ALBUM",
+      "image": {
+        "src": "/instagram/media/18122219966100952.webp",
+        "width": 1600,
+        "height": 1073
+      }
+    },
     {
       "id": "17958157776320477",
       "caption": "🌳",
