@@ -3,7 +3,7 @@
   "account": "mcgowen_media",
   "source": "Windsor.ai / Instagram",
   "scope": "instagram-organic-media",
-  "fetchedAt": "2026-11-30T09:56:27.401Z",
+  "fetchedAt": "2026-11-30T23:27:39.434Z",
   "posts": [
     {
       "id": "17948663019273239",
@@ -5066,8 +5066,8 @@
       "permalink": "https://www.instagram.com/p/DfhW04bm_DE/",
       "likes": 53,
       "comments": 8,
-      "views": 1701,
-      "checkedAt": "2026-11-28T11:55:50.000Z"
+      "views": 1709,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "18156322615517054",
@@ -5114,8 +5114,8 @@
       "permalink": "https://www.instagram.com/p/DfxIFDGGxDa/",
       "likes": 33,
       "comments": 2,
-      "views": 1312,
-      "checkedAt": "2026-11-28T11:55:50.000Z"
+      "views": 1326,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "18034702424723225",
@@ -5144,10 +5144,10 @@
     {
       "id": "18101801576389086",
       "permalink": "https://www.instagram.com/p/Df44o04GuJi/",
-      "likes": 53,
+      "likes": 54,
       "comments": 6,
-      "views": 1564,
-      "checkedAt": "2026-11-28T20:14:00.000Z"
+      "views": 1589,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "18019620875748217",
@@ -5160,10 +5160,10 @@
     {
       "id": "18078926468762417",
       "permalink": "https://www.instagram.com/p/Df92jeeBbP4/",
-      "likes": 34,
+      "likes": 35,
       "comments": 10,
-      "views": 980,
-      "checkedAt": "2026-11-28T11:55:50.000Z"
+      "views": 1013,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "18114596692896159",
@@ -5178,8 +5178,8 @@
       "permalink": "https://www.instagram.com/p/DgC8Rzrxyh_/",
       "likes": 27,
       "comments": 2,
-      "views": 837,
-      "checkedAt": "2026-11-28T11:55:50.000Z"
+      "views": 868,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "18460980211132956",
@@ -5226,24 +5226,32 @@
       "permalink": "https://www.instagram.com/p/DgQTRCsPvVk/",
       "likes": 23,
       "comments": 2,
-      "views": 815,
-      "checkedAt": "2026-11-30T09:56:27.000Z"
+      "views": 822,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "18607291762066186",
       "permalink": "https://www.instagram.com/p/DgSQq36BsgE/",
       "likes": 13,
       "comments": 2,
-      "views": 654,
-      "checkedAt": "2026-11-30T09:56:27.000Z"
+      "views": 666,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     },
     {
       "id": "17958157776320477",
       "permalink": "https://www.instagram.com/p/DgVBWJdPdVZ/",
-      "likes": 22,
+      "likes": 23,
       "comments": 5,
-      "views": 563,
-      "checkedAt": "2026-11-30T09:56:27.000Z"
+      "views": 587,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
+    },
+    {
+      "id": "18122219966100952",
+      "permalink": "https://www.instagram.com/p/DgXWihNm2JK/",
+      "likes": 36,
+      "comments": 14,
+      "views": 1075,
+      "checkedAt": "2026-11-30T23:27:39.000Z"
     }
   ]
 }
