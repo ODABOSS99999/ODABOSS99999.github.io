@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 DEFAULT_WORKSPACE = Path(r"C:\Users\owenm\Documents\ChatGPT\personal assistant")
 DEFAULT_FOLDER = "1Bq5s-ha_tr4K_i6r2LxLMa3WzXFX2Lrq"
+DOCS_HOME = "https://docs.google.com/document/"
 ID = re.compile(r"^[A-Za-z0-9_-]+$")
 LOG = logging.getLogger("today-launcher")
 
@@ -42,7 +43,7 @@ def read_documents(db_path):
     uri = Path(db_path).resolve().as_uri() + "?mode=ro"
     try:
         with sqlite3.connect(uri, uri=True, timeout=2) as connection:
-            for key in ("codex_handoff", "gemini_handoff"):
+            for key in ("gemini_handoff", "codex_handoff"):
                 row = connection.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
                 if row:
                     try:
@@ -68,10 +69,10 @@ def resolve_target(day, manifest_path, db_path):
     documents = dict(documents) if isinstance(documents, dict) else {}
     documents.update(read_documents(db_path))
     entry = documents.get(day, {})
-    doc_id = entry.get("id") if isinstance(entry, dict) else None
+    doc_id = (entry.get("id") or entry.get("doc_id")) if isinstance(entry, dict) else None
     if isinstance(doc_id, str) and ID.fullmatch(doc_id):
         return f"https://docs.google.com/document/d/{doc_id}/edit"
-    return "https://docs.google.com/document/"
+    return DOCS_HOME
 
 
 def launcher_url(day, target, base="https://mcgowen.works/today/"):
@@ -162,6 +163,26 @@ def open_chrome(executable, url):
                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
+def launch_once(executable, day, target, marker, opening=open_chrome, chrome_visible=True):
+    """Serialize shortcut and watcher launches before Chrome shows the new tab."""
+    with SingleInstance(r"Local\McGowenTodayLaunchRequest") as request:
+        if request is None:
+            return False
+        try:
+            previous = json.loads(marker.read_text(encoding="utf-8"))
+            age = time.time() - previous["time"]
+            if ((previous["day"], previous["target"]) == (day, target)
+                    and (chrome_visible or 0 <= age < 30)):
+                return False
+        except (OSError, ValueError, TypeError, KeyError):
+            pass
+        opening(executable, target)
+        pending = marker.with_suffix(".tmp")
+        pending.write_text(json.dumps({"day": day, "target": target, "time": time.time()}), encoding="utf-8")
+        pending.replace(marker)
+        return True
+
+
 class Watcher:
     def __init__(self, manifest, db, base, detect=visible_chrome, opening=open_chrome):
         self.manifest, self.db, self.base = manifest, db, base
@@ -171,29 +192,30 @@ class Watcher:
         self.opened_target = None
 
     def poll(self, day, dry_run=False):
+        marker = Path(self.manifest).parent / "today-opened.json"
         executable = self.detect()
         if not executable:
+            if self.was_open and not dry_run:
+                # Keep a recent marker in case a shortcut is still starting Chrome.
+                with SingleInstance(r"Local\McGowenTodayLaunchRequest") as request:
+                    if request is not None and marker.exists() and time.time() - marker.stat().st_mtime >= 30:
+                        marker.unlink(missing_ok=True)
             self.was_open = False
             return None
-        target = resolve_target(day, self.manifest, self.db)
-        if self.was_open and self.opened_day == day and self.opened_target == target:
+        if self.was_open and self.opened_target:
             return None
-        marker = Path(self.manifest).parent / "today-opened.json"
-        try:
-            recent = json.loads(marker.read_text(encoding="utf-8"))
-            if (recent.get("day") == day and recent.get("target") == target
-                    and 0 <= time.time() - recent.get("time", 0) < 30):
-                self.was_open, self.opened_day, self.opened_target = True, day, target
-                return None
-        except (OSError, ValueError, TypeError, AttributeError):
-            pass
-        url = target
-        if not dry_run:
-            self.opening(executable, url)
+        target = resolve_target(day, self.manifest, self.db)
+        if target == DOCS_HOME:
+            self.was_open, self.opened_day, self.opened_target = True, day, None
+            return None
+        reopened = self.opened_target is not None and not self.was_open
+        opened = dry_run or launch_once(executable, day, target, marker, self.opening, chrome_visible=not reopened)
         self.was_open, self.opened_day = True, day
         self.opened_target = target
-        LOG.info("Daily launcher opened for %s%s", day, " (dry run)" if dry_run else "")
-        return url
+        if opened:
+            LOG.info("Daily launcher opened for %s%s", day, " (dry run)" if dry_run else "")
+            return target
+        return None
 
 
 def main(argv=None):
@@ -227,9 +249,9 @@ def main(argv=None):
         if args.dry_run:
             print(target)
         else:
-            open_chrome(args.chrome, target)
             marker = Path(watcher.manifest).parent / "today-opened.json"
-            marker.write_text(json.dumps({"day": day, "target": target, "time": time.time()}), encoding="utf-8")
+            executable = visible_chrome()
+            launch_once(executable or args.chrome, day, target, marker, chrome_visible=bool(executable))
         return 0
     with SingleInstance() as instance:
         if instance is None:

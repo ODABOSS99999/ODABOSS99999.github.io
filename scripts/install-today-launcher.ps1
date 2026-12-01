@@ -6,15 +6,17 @@ $pythonHidden = Join-Path (Split-Path $pythonConsole) 'pythonw.exe'
 if (-not (Test-Path -LiteralPath $pythonHidden)) { throw 'pythonw.exe is required for the hidden launcher.' }
 $startupKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $startupName = 'McGowenTodayLauncher'
+# Migrate older installs away from the watcher. The shortcuts open the Doc directly.
+Remove-ItemProperty -LiteralPath $startupKey -Name $startupName -ErrorAction SilentlyContinue
+$watcherCommandPattern = '^"?[^"\r\n]*pythonw\.exe"?\s+"' + [regex]::Escape($launcherScript) + '"\s*$'
+Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe'" |
+    Where-Object { $_.CommandLine -match $watcherCommandPattern } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction Stop }
 if ($Uninstall) {
-    Remove-ItemProperty -LiteralPath $startupKey -Name $startupName -ErrorAction SilentlyContinue
-    Write-Output 'Removed login startup. The running helper ends at sign-out.'
+    Write-Output 'Removed legacy watcher startup.'
     return
 }
 if (-not (Test-Path -LiteralPath $launcherScript)) { throw 'Launcher script is missing.' }
-$startupCommand = '"' + $pythonHidden + '" "' + $launcherScript + '"'
-New-Item -Path $startupKey -Force | Out-Null
-New-ItemProperty -LiteralPath $startupKey -Name $startupName -Value $startupCommand -PropertyType String -Force | Out-Null
 # Resolve the current day's Doc before Chrome starts, instead of loading an uncached web redirect.
 $shortcutShell = New-Object -ComObject WScript.Shell
 $shortcutPaths = @(
@@ -40,7 +42,4 @@ for ($shortcutIndex = 0; $shortcutIndex -lt $shortcutPaths.Count; $shortcutIndex
     $verifiedShortcut = $shortcutShell.CreateShortcut($shortcutPath)
     if ($verifiedShortcut.TargetPath -ne $pythonHidden -or $verifiedShortcut.Arguments -ne ('"' + $launcherScript + '" --open')) { throw 'Shortcut did not verify.' }
 }
-Start-Process -FilePath $pythonHidden -ArgumentList ('"' + $launcherScript + '"') -WindowStyle Hidden
-$verified = Get-ItemPropertyValue -LiteralPath $startupKey -Name $startupName
-if ($verified -ne $startupCommand) { throw 'Startup registration did not verify.' }
-Write-Output 'Installed the hidden Chrome watcher for this Windows account and started it.'
+Write-Output 'Configured Chrome shortcuts to open the daily Doc directly.'

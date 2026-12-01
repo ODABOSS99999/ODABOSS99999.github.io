@@ -35,7 +35,7 @@ class TodayLauncherTests(unittest.TestCase):
         self.handoff("gemini", {"2026-11-13": {"id": "gemini"}})
         before = self.db.read_bytes()
         self.assertEqual(launcher.resolve_target("2026-11-13", self.manifest, self.db),
-                         "https://docs.google.com/document/d/gemini/edit")
+                         "https://docs.google.com/document/d/codex/edit")
         self.assertEqual(before, self.db.read_bytes())
 
     def test_manifest_and_folder_fallback(self):
@@ -60,14 +60,17 @@ class TodayLauncherTests(unittest.TestCase):
         self.assertIn("/codex/edit", launcher.resolve_target("2026-11-13", self.manifest, self.db))
 
     def test_session_transitions_midnight_and_no_duplicate_polls(self):
+        self.handoff("gemini", {"2026-11-14": {"doc_id": "saturday"}})
         detect = Mock(side_effect=[None, "chrome.exe", "chrome.exe", "chrome.exe", None, "chrome.exe"])
         opening = Mock()
         watcher = launcher.Watcher(self.manifest, self.db, "https://mcgowen.works/today/", detect, opening)
         for day in ["2026-11-13"] * 3 + ["2026-11-14"] * 3:
             watcher.poll(day)
-        self.assertEqual(opening.call_count, 3)
+        self.assertEqual(opening.call_count, 2)
         self.assertEqual(opening.call_args_list[0].args[1],
                          "https://docs.google.com/document/d/manifest/edit")
+        self.assertEqual(opening.call_args_list[1].args[1],
+                         "https://docs.google.com/document/d/saturday/edit")
 
     def test_failed_launch_is_retried_and_dry_run_never_opens(self):
         opening = Mock(side_effect=OSError("failed"))
@@ -88,7 +91,7 @@ class TodayLauncherTests(unittest.TestCase):
         self.handoff("gemini", {"2026-11-14": {"id": "new_document"}})
         watcher.poll("2026-11-14")
         watcher.poll("2026-11-14")
-        self.assertEqual(opening.call_count, 2)
+        self.assertEqual(opening.call_count, 1)
         self.assertIn("new_document", opening.call_args.args[1])
 
     def test_shortcut_launch_suppresses_delayed_duplicate(self):
@@ -101,6 +104,15 @@ class TodayLauncherTests(unittest.TestCase):
         self.assertIsNone(watcher.poll("2026-11-13"))
         self.assertIsNone(watcher.poll("2026-11-13"))
         opening.assert_not_called()
+
+    def test_watcher_and_repeated_shortcuts_share_the_same_launch(self):
+        opening = Mock()
+        watcher = launcher.Watcher(self.manifest, self.db, "", lambda: "chrome.exe", opening)
+        target = watcher.poll("2026-11-13")
+        marker = self.root / "today-opened.json"
+        for _ in range(2):
+            self.assertFalse(launcher.launch_once("chrome.exe", "2026-11-13", target, marker, opening))
+        opening.assert_called_once_with("chrome.exe", target)
 
     def test_chicago_midnight_and_dst_boundaries(self):
         for instant, expected in [("2026-11-13T05:59:00", "2026-11-12"),
