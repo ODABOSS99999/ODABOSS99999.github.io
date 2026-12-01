@@ -37,9 +37,17 @@ describe('library navigation', () => {
     await screen.findByRole('heading',{name:/^Other Projects/,level:1});
     expect(document.querySelector('#project-rocketry .engineering-mentions')).toBeTruthy();
     expect(document.querySelector('#project-gameboy .engineering-mentions')).toBeTruthy();
+    expect(screen.getByRole('heading',{name:'Curious about rockets? Start here.'})).toBeTruthy();
+    expect(screen.getByRole('link',{name:'Explore Comet Rocketry'}).getAttribute('href')).toBe('https://www.aiaautd.org/comet-rocketry');
     await user.click(screen.getByRole('button',{name:'Exit Other Projects and return to library'}));
     await act(async()=>history.back());
     await waitFor(()=>expect(location.pathname).toBe('/engineering'));
+  });
+  it('features current brand work and identifies the affiliate disclosure',async()=>{
+    history.replaceState({},'', '/about');render(<App/>);
+    await screen.findByRole('heading',{name:/^About Me/,level:1});
+    expect(screen.getByRole('link',{name:/Brainfrog: view posted work/})).toBeTruthy();
+    expect(screen.getByText('Gifted S98 · affiliate link and commission disclosure in post')).toBeTruthy();
   });
 });
 describe('room menu controls',()=>{
