@@ -3,8 +3,6 @@ import { blendLight } from './roomLighting';
 import type { LightingWeights } from './roomLighting';
 
 export type RoomResources={geometries:T.BufferGeometry[];materials:T.Material[]};
-const stairX=5.45,stairZ=.95;
-const stairLandingHeight=8.34;
 export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  const {geometries,materials}=resources;
  function mat(color:string,metalness=0,roughness=.65){const m=new T.MeshStandardMaterial({color,metalness,roughness});materials.push(m);return m;}
@@ -15,19 +13,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  function ring(x:number,y:number,z:number,r:number,tube:number,m:T.Material,parent:T.Object3D=scene){const o=mesh(new T.TorusGeometry(r,tube,6,64),m,x,y,z,parent);o.rotation.x=Math.PI/2;return o;}
  function rod(a:T.Vector3,b:T.Vector3,r:number,m:T.Material,parent:T.Object3D=scene){const d=b.clone().sub(a),o=mesh(new T.CylinderGeometry(r,r,d.length(),8),m,0,0,0,parent);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;}
  // A taller coffered plaster ceiling opens the room above the gallery walls.
- const opening={left:stairX-1.44,right:6.9,back:stairZ-1.44,front:stairZ+1.44};
- // The stair rises through a framed opening into the landing above.
- const ceiling=(left:number,right:number,back:number,front:number)=>box((left+right)/2,stairLandingHeight+.08,(back+front)/2,right-left,.16,front-back,ivory);
- ceiling(-7,opening.left,-5,13);
- ceiling(opening.right,7,-5,13);
- ceiling(opening.left,opening.right,-5,opening.back);
- ceiling(opening.left,opening.right,opening.front,13);
- const openingWidth=opening.right-opening.left,openingCenterX=(opening.left+opening.right)/2;
- for(const x of [opening.left,opening.right])box(x,8.39,stairZ,.12,.20,2.96,walnut);
- for(const z of [opening.back,opening.front])box(openingCenterX,8.39,z,openingWidth,.20,.12,walnut);
- for(const x of [opening.left,opening.right])box(x,9.10,stairZ,.10,1.30,2.90,plaster);
- box(openingCenterX,9.10,opening.back,openingWidth,1.30,.10,plaster);
- box(openingCenterX,9.80,stairZ,openingWidth,.12,2.94,plaster);
+ box(0,8.42,4,14,.16,18,ivory);
  // One closed profile per band keeps the wall corners joined without exposed
  // rectangular ends or overlapping faces at the ceiling returns.
  function crown(y:number,inset:number,width:number,height:number,m:T.Material){
@@ -41,10 +27,8 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  for(const [y,width] of [[8.02,.2],[8.16,.25],[8.29,.3]] as const)crown(y,0,width,.09,plaster);
  crown(7.99,.335,.035,.025,gold);
  for(const x of [-5,-2,1,4])box(x,8.29,4,.12,.16,17.5,plaster);
- for(const z of [-3,3,6,9,12])box(0,8.29,z,13.5,.16,.12,plaster);
- box((opening.left-6.75)/2,8.29,0,opening.left+6.75,.16,.12,plaster);
+ for(const z of [-3,0,3,6,9,12])box(0,8.29,z,13.5,.16,.12,plaster);
  for(const x of [-5,-2,1,4])for(const z of [-3,0,3,6,9,12]){
-  if(x===4&&z===0)continue;
   box(x+1.43,8.32,z+1.44,2.65,.025,.025,gold);
   box(x+.1,8.32,z+1.4,.025,.025,2.65,gold);
  }
@@ -119,55 +103,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  }
  const pendant=mesh(new T.OctahedronGeometry(.16),crystal,0,4.28,0,chandelier);pendant.scale.y=1.8;
  const light=new T.PointLight('#ffdb9a',14,15,2);light.position.set(cx,6.1,cz);scene.add(light);
- createSpiralStaircase(scene,resources);
  return {update:(weights:LightingWeights)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);drapes.forEach(g=>{g.scale.x=1+weights.darkroom*2.05;});light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);}};
-}
-
-export function createSpiralStaircase(scene:T.Scene,resources:RoomResources){
- const {geometries,materials}=resources;
- const tower=new T.Group();tower.name='spiral-staircase';tower.userData.id='staircase';tower.position.set(stairX,0,stairZ);scene.add(tower);
- function mat(color:string,metalness=0,roughness=.65){
-  const m=new T.MeshStandardMaterial({color,metalness,roughness});materials.push(m);return m;
- }
- function mesh(geo:T.BufferGeometry,m:T.Material,name:string,x:number,y:number,z:number){
-  geometries.push(geo);const o=new T.Mesh(geo,m);o.name=name;o.position.set(x,y,z);tower.add(o);return o;
- }
- const stone=mat('#665643'),edge=mat('#342f28'),brass=mat('#b99a58',.72,.28);
- mesh(new T.CylinderGeometry(1.38,1.38,.22,48),edge,'stair-plinth',0,.11,0);
- const postHeight=stairLandingHeight-.08;
- mesh(new T.CylinderGeometry(.12,.14,postHeight,20),edge,'stair-newel',0,.20+postHeight/2,0);
- mesh(new T.CylinderGeometry(.22,.25,.18,24),brass,'stair-newel-base',0,.29,0);
- const bracketGeometry=new T.BoxGeometry(.51,.10,.17);
- const balusterGeometry=new T.CylinderGeometry(.024,.029,.65,10);
- geometries.push(bracketGeometry,balusterGeometry);
- const railPoints:T.Vector3[]=[];
- const stepCount=38,turns=2.25,radius=.93,stepRise=(stairLandingHeight-.36)/(stepCount-1);
- for(let i=0;i<stepCount;i++){
-  const a=i/stepCount*Math.PI*2*turns,y=.3+i*stepRise;
-  const tread=mesh(new T.BoxGeometry(.78,.13,.43),stone,'spiral-stair-step',Math.cos(a)*radius,y,Math.sin(a)*radius);
-  tread.rotation.y=-a;
-  const cap=mesh(new T.BoxGeometry(.8,.025,.445),brass,'stair-nosing',Math.cos(a)*radius,y+.078,Math.sin(a)*radius);
-  cap.rotation.y=-a;
-
-  const bracket=new T.Mesh(bracketGeometry,edge);
-  bracket.name='stair-tread-bracket';
-  bracket.position.set(Math.cos(a)*.33,y-.085,Math.sin(a)*.33);
-  bracket.rotation.y=-a;
-  tower.add(bracket);
-
-  const railX=Math.cos(a)*1.31,railZ=Math.sin(a)*1.31;
-  if(i%2===0||i===stepCount-1){
-   const baluster=new T.Mesh(balusterGeometry,brass);
-   baluster.name='stair-baluster';
-   baluster.position.set(railX,y+.406,railZ);
-   tower.add(baluster);
-  }
-  railPoints.push(new T.Vector3(railX,y+.72,railZ));
- }
- railPoints.push(new T.Vector3(Math.cos(Math.PI*2*turns)*1.32,stairLandingHeight+.73,Math.sin(Math.PI*2*turns)*1.32));
- mesh(new T.TubeGeometry(new T.CatmullRomCurve3(railPoints),260,.035,8,false),brass,'spiral-banister',0,0,0);
- mesh(new T.BoxGeometry(.78,.10,.38),stone,'stair-landing-tread',0,stairLandingHeight-.05,1.27);
- return tower;
 }
 
 export function createTurntable(scene:T.Scene,resources:RoomResources){
