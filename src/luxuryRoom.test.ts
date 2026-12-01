@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {describe,expect,it} from 'vitest';
-import {createSpiralElevator,createTurntable} from './luxuryRoom';
+import {createSpiralStaircase,createTurntable} from './luxuryRoom';
 describe('working turntable',()=>{
  it('spins the platter and lowers the arm while playing, then returns the arm when paused',()=>{
   const scene=new T.Scene(),resources={geometries:[] as T.BufferGeometry[],materials:[] as T.Material[]};
@@ -14,19 +14,17 @@ describe('working turntable',()=>{
   resources.geometries.forEach(g=>g.dispose());resources.materials.forEach(m=>m.dispose());
  });
 
- it('builds a full-height stair around a gently moving elevator car',()=>{
-  const tower=createSpiralElevator(new T.Scene(),{geometries:[],materials:[]});
-  const steps=tower.tower.children.filter(child=>child.name==='spiral-stair-step');
-  const shaft=tower.tower.getObjectByName('elevator-shaft')!;
+ it('builds a full-height spiral staircase without an elevator',()=>{
+  const tower=createSpiralStaircase(new T.Scene(),{geometries:[],materials:[]});
+  const steps=tower.children.filter(child=>child.name==='spiral-stair-step');
   expect(steps).toHaveLength(38);
-  expect(new T.Box3().setFromObject(shaft).max.y).toBeGreaterThan(8.34);
   expect(new T.Box3().setFromObject(steps.at(-1)!).max.y).toBeCloseTo(8.34,1);
-  const start=tower.car.position.y;
-  tower.update(8000,true);
-  expect(tower.car.position.y).not.toBeCloseTo(start,2);
-  expect(tower.car.position.y).toBeGreaterThan(.6);
-  tower.update(8000,false);
-  expect(tower.car.position.y).toBeCloseTo(.6);
+  expect(tower.getObjectByName('spiral-banister')).toBeDefined();
+  const elevatorParts: string[] = [];
+  tower.traverse(object => {
+   if (/elevator|shaft/.test(object.name)) elevatorParts.push(object.name);
+  });
+  expect(elevatorParts).toEqual([]);
  });
  it('keeps the disc still when reduced motion is requested',()=>{
   const player=createTurntable(new T.Scene(),{geometries:[],materials:[]}),platter=player.body.getObjectByName('record-platter')!;

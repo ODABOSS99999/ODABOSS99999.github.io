@@ -1,12 +1,14 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App2D';
 import { destinations } from './content';
 import * as instagramMedia from './instagramMedia';
 
 const audio = vi.hoisted(() => ({ start: vi.fn(async () => {}), pause: vi.fn(async () => {}), volume: vi.fn(), dispose: vi.fn(async () => {}) }));
 vi.mock('./audio', () => ({ RoomAudio: class { start = audio.start; pause = audio.pause; volume = audio.volume; dispose = audio.dispose; } }));
+
+beforeEach(() => localStorage.setItem('mcgowen-room-visited', '1'));
 
 describe('library navigation', () => {
   it('opens unknown URLs in a focused recovery dialog',async()=>{

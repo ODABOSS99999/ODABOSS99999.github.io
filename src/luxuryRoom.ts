@@ -16,7 +16,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  function rod(a:T.Vector3,b:T.Vector3,r:number,m:T.Material,parent:T.Object3D=scene){const d=b.clone().sub(a),o=mesh(new T.CylinderGeometry(r,r,d.length(),8),m,0,0,0,parent);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;}
  // A taller coffered plaster ceiling opens the room above the gallery walls.
  const opening={left:stairX-1.44,right:6.9,back:stairZ-1.44,front:stairZ+1.44};
- // The stair and shaft rise through a framed opening into the landing above.
+ // The stair rises through a framed opening into the landing above.
  const ceiling=(left:number,right:number,back:number,front:number)=>box((left+right)/2,stairLandingHeight+.08,(back+front)/2,right-left,.16,front-back,ivory);
  ceiling(-7,opening.left,-5,13);
  ceiling(opening.right,7,-5,13);
@@ -119,29 +119,21 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  }
  const pendant=mesh(new T.OctahedronGeometry(.16),crystal,0,4.28,0,chandelier);pendant.scale.y=1.8;
  const light=new T.PointLight('#ffdb9a',14,15,2);light.position.set(cx,6.1,cz);scene.add(light);
- const spiral=createSpiralElevator(scene,resources);
- return {staircase:spiral.tower,update:(weights:LightingWeights,time=0,motion=true)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);drapes.forEach(g=>{g.scale.x=1+weights.darkroom*2.05;});light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);spiral.update(time,motion);}};
+ createSpiralStaircase(scene,resources);
+ return {update:(weights:LightingWeights)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);drapes.forEach(g=>{g.scale.x=1+weights.darkroom*2.05;});light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);}};
 }
 
-export function createSpiralElevator(scene:T.Scene,resources:RoomResources){
+export function createSpiralStaircase(scene:T.Scene,resources:RoomResources){
  const {geometries,materials}=resources;
- const tower=new T.Group();tower.name='spiral-staircase-elevator';tower.userData.id='staircase';tower.position.set(stairX,0,stairZ);scene.add(tower);
- function mat(color:string,metalness=0,roughness=.65,transparent=false,opacity=1){
-  const m=new T.MeshStandardMaterial({color,metalness,roughness,transparent,opacity,depthWrite:!transparent});materials.push(m);return m;
+ const tower=new T.Group();tower.name='spiral-staircase';tower.userData.id='staircase';tower.position.set(stairX,0,stairZ);scene.add(tower);
+ function mat(color:string,metalness=0,roughness=.65){
+  const m=new T.MeshStandardMaterial({color,metalness,roughness});materials.push(m);return m;
  }
- function mesh(geo:T.BufferGeometry,m:T.Material,name:string,x:number,y:number,z:number,parent:T.Object3D=tower){
-  geometries.push(geo);const o=new T.Mesh(geo,m);o.name=name;o.position.set(x,y,z);parent.add(o);return o;
+ function mesh(geo:T.BufferGeometry,m:T.Material,name:string,x:number,y:number,z:number){
+  geometries.push(geo);const o=new T.Mesh(geo,m);o.name=name;o.position.set(x,y,z);tower.add(o);return o;
  }
- const stone=mat('#665643'),edge=mat('#342f28'),brass=mat('#b99a58',.72,.28),glass=mat('#a8c0b1',.1,.2,true,.15),warm=mat('#f2d89a',.15,.28);
+ const stone=mat('#665643'),edge=mat('#342f28'),brass=mat('#b99a58',.72,.28);
  mesh(new T.CylinderGeometry(1.38,1.38,.22,48),edge,'stair-plinth',0,.11,0);
- const shaftBottom=.155,shaftTop=9.16;
- const shaftHeight=shaftTop-shaftBottom,shaftCenter=(shaftTop+shaftBottom)/2;
- const shaft=mesh(new T.CylinderGeometry(.39,.39,shaftHeight,32,1,true),glass,'elevator-shaft',0,shaftCenter,0);
- shaft.material.side=T.DoubleSide;
- for(let i=0;i<4;i++){
-  const a=Math.PI/4+i*Math.PI/2,x=Math.cos(a)*.37,z=Math.sin(a)*.37;
-  mesh(new T.CylinderGeometry(.035,.035,shaftHeight,10),brass,'shaft-post',x,shaftCenter,z);
- }
  const railPoints:T.Vector3[]=[];
  const stepCount=38,turns=2.25,radius=.93,stepRise=(stairLandingHeight-.36)/(stepCount-1);
  for(let i=0;i<stepCount;i++){
@@ -155,17 +147,7 @@ export function createSpiralElevator(scene:T.Scene,resources:RoomResources){
  railPoints.push(new T.Vector3(Math.cos(Math.PI*2*turns)*1.32,stairLandingHeight+.73,Math.sin(Math.PI*2*turns)*1.32));
  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(railPoints),260,.035,8,false),brass,'spiral-banister',0,0,0);
  mesh(new T.BoxGeometry(.78,.10,.38),stone,'stair-landing-tread',0,stairLandingHeight-.05,1.27);
- const car=new T.Group();car.name='elevator-car';car.position.y=.6;tower.add(car);
- mesh(new T.BoxGeometry(.7,.12,.7),edge,'elevator-platform',0,0,0,car);
- for(const [x,z] of [[-.31,-.31],[.31,-.31],[-.31,.31],[.31,.31]] as const){
-  mesh(new T.BoxGeometry(.035,1.22,.035),brass,'elevator-frame',x,.65,z,car);
- }
- for(const [x,z,w,d] of [[0,-.34,.62,.018],[0,.34,.62,.018],[-.34,0,.018,.62],[.34,0,.018,.62]] as const)
-  mesh(new T.BoxGeometry(w,1.18,d),glass,'elevator-glass',x,.65,z,car);
- const lamp=mesh(new T.SphereGeometry(.07,10,8),warm,'elevator-lamp',0,1.2,0,car);
- (lamp.material as T.MeshStandardMaterial).emissive=new T.Color('#d7a94d');
- const update=(time:number,motion:boolean)=>{car.position.y=motion ? .6+(Math.sin(time*.00022)+1)*2.65 : .6;};
- return {tower,car,update};
+ return tower;
 }
 
 export function createTurntable(scene:T.Scene,resources:RoomResources){

@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import SeatedRoom from './SeatedRoom';
 
 const room = vi.hoisted(() => ({ dispose: vi.fn(), activate: vi.fn(), focus: vi.fn(), look: vi.fn(), reset: vi.fn() }));
 const create = vi.hoisted(() => vi.fn());
 vi.mock('./paperRoom', () => ({ createPaperRoom: create }));
 afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => localStorage.setItem('mcgowen-room-visited','1'));
 
 it('returns restored focus to Explore without revealing the closed page list', async () => {
   vi.stubGlobal('WebGLRenderingContext', class {});
@@ -71,7 +72,7 @@ it('recovers from context loss after initialization and cleans up once', async (
   const contextLoss = new Event('webglcontextlost', { bubbles: false, cancelable: true });
   act(() => canvas.dispatchEvent(contextLoss));
   expect(contextLoss.defaultPrevented).toBe(true);
-  expect(screen.getByText('The illustrated room is unavailable. Use the object list to explore.')).toBeTruthy();
+  expect(screen.getByText('The illustrated room is unavailable. Use Explore to find a page.')).toBeTruthy();
   expect(screen.queryByText('Taking a seat…')).toBeNull();
   expect(container.querySelector('.seated-tooltip')).toBeNull();
   expect(container.querySelector('#seated-objects')?.classList.contains('visually-hidden-controls')).toBe(false);
@@ -86,4 +87,17 @@ it('recovers from context loss after initialization and cleans up once', async (
   const afterUnmount = new Event('webglcontextlost', { cancelable: true });
   host.dispatchEvent(afterUnmount);
   expect(afterUnmount.defaultPrevented).toBe(false);
+});
+
+it('shows a skippable first-visit guide and remembers the visit', async () => {
+  localStorage.removeItem('mcgowen-room-visited');
+  const props={navigate:vi.fn(),toggleLamp:vi.fn(),toggleAudio:vi.fn(),openIndex:vi.fn(),playing:false,motion:false};
+  const first=render(<SeatedRoom {...props}/>);
+  expect(screen.getByRole('dialog',{name:'A room full of things I make.'})).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Skip intro'}));
+  expect(screen.queryByRole('dialog',{name:'A room full of things I make.'})).toBeNull();
+  expect(localStorage.getItem('mcgowen-room-visited')).toBe('1');
+  first.unmount();
+  render(<SeatedRoom {...props}/>);
+  expect(screen.queryByRole('dialog',{name:'A room full of things I make.'})).toBeNull();
 });
