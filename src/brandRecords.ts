@@ -1,15 +1,23 @@
 // Posted product work and accepted coauthor records. Royal Kludge is owner-confirmed.
-export const brandCollaborations: { name: string; url?: string }[] = [
+export const brandCollaborations: { name: string; url?: string; detail?: string }[] = [
+  {
+    "name": "Brainfrog",
+    "url": "https://www.instagram.com/p/DfpS7m9oM8U/",
+    "detail": "Product photography · November 2026"
+  },
   {
     "name": "Live Nation",
-    "url": "https://www.instagram.com/p/DfA5B0Pgb-Y/"
+    "url": "https://www.instagram.com/p/DfCe2M5G3sI/",
+    "detail": "Concert photography · Glaive + Tiffany Day"
   },
   {
     "name": "The Op Games / USAopoly",
     "url": "https://www.instagram.com/p/DcWHW8rluJ-/"
   },
   {
-    "name": "Royal Kludge"
+    "name": "Royal Kludge",
+    "url": "https://www.instagram.com/reel/DfVihC1BOPE/",
+    "detail": "Gifted S98 · affiliate link and commission disclosure in post"
   },
   {
     "name": "EBOOST",

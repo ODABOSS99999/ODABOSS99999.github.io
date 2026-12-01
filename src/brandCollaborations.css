@@ -2,6 +2,7 @@
 .brand-collaborations h2{margin:0 0 18px;font:500 clamp(25px,4vw,34px)/1.15 var(--serif)}
 .brand-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;list-style:none;margin:0;padding:0}
 .brand-list li{min-width:0}
+.brand-list li small{display:block;font:400 11px/1.5 'DM Sans',sans-serif;opacity:.8}
 .brand-list a,.brand-name{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;font:500 18px/1.25 var(--serif);text-decoration:none}
 .brand-list a:hover{text-decoration:underline;text-underline-offset:4px}
 .brand-list a:focus-visible,.brand-collaborations summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}

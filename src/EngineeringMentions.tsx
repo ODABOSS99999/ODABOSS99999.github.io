@@ -41,5 +41,14 @@ export default function EngineeringMentions({ projectId }: { projectId: string }
         <span className="engineering-mention-source">@{post.author} · Instagram ↗</span>
       </a>
     )}</div>
+    {projectId==='comet-rocketry'&&<aside className="aiaa-spotlight" aria-labelledby="aiaa-spotlight-title">
+      <p className="eyebrow">AIAA UTD · COMET ROCKETRY</p>
+      <h3 id="aiaa-spotlight-title">Curious about rockets? Start here.</h3>
+      <p>I started semester one as Comet Rocketry’s marketing lead; in semester two I’m shadowing AIAA UTD’s media lead while continuing on the L3 Rockets technical team. Comet Rocketry is AIAA UTD’s high-power rocketry branch, open to people with or without rocketry experience. AIAA UTD welcomes students of every major and year.</p>
+      <nav className="aiaa-spotlight-links" aria-label="Explore AIAA UTD">
+        <a href="https://www.aiaautd.org/comet-rocketry" target="_blank" rel="noopener noreferrer">Explore Comet Rocketry <span aria-hidden="true">↗</span></a>
+        <a href="https://www.aiaautd.org/" target="_blank" rel="noopener noreferrer">Discover AIAA UTD <span aria-hidden="true">↗</span></a>
+      </nav>
+    </aside>}
   </section>;
 }

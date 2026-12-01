@@ -20,6 +20,9 @@ describe('working turntable',()=>{
   expect(steps).toHaveLength(38);
   expect(new T.Box3().setFromObject(steps.at(-1)!).max.y).toBeCloseTo(8.34,1);
   expect(tower.getObjectByName('spiral-banister')).toBeDefined();
+  expect(tower.getObjectByName('stair-newel')).toBeDefined();
+  expect(tower.children.filter(child=>child.name==='stair-tread-bracket')).toHaveLength(steps.length);
+  expect(tower.children.filter(child=>child.name==='stair-baluster')).toHaveLength(20);
   const elevatorParts: string[] = [];
   tower.traverse(object => {
    if (/elevator|shaft/.test(object.name)) elevatorParts.push(object.name);

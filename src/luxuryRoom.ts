@@ -134,6 +134,12 @@ export function createSpiralStaircase(scene:T.Scene,resources:RoomResources){
  }
  const stone=mat('#665643'),edge=mat('#342f28'),brass=mat('#b99a58',.72,.28);
  mesh(new T.CylinderGeometry(1.38,1.38,.22,48),edge,'stair-plinth',0,.11,0);
+ const postHeight=stairLandingHeight-.08;
+ mesh(new T.CylinderGeometry(.12,.14,postHeight,20),edge,'stair-newel',0,.20+postHeight/2,0);
+ mesh(new T.CylinderGeometry(.22,.25,.18,24),brass,'stair-newel-base',0,.29,0);
+ const bracketGeometry=new T.BoxGeometry(.51,.10,.17);
+ const balusterGeometry=new T.CylinderGeometry(.024,.029,.65,10);
+ geometries.push(bracketGeometry,balusterGeometry);
  const railPoints:T.Vector3[]=[];
  const stepCount=38,turns=2.25,radius=.93,stepRise=(stairLandingHeight-.36)/(stepCount-1);
  for(let i=0;i<stepCount;i++){
@@ -142,7 +148,21 @@ export function createSpiralStaircase(scene:T.Scene,resources:RoomResources){
   tread.rotation.y=-a;
   const cap=mesh(new T.BoxGeometry(.8,.025,.445),brass,'stair-nosing',Math.cos(a)*radius,y+.078,Math.sin(a)*radius);
   cap.rotation.y=-a;
-  railPoints.push(new T.Vector3(Math.cos(a)*1.32,y+.72,Math.sin(a)*1.32));
+
+  const bracket=new T.Mesh(bracketGeometry,edge);
+  bracket.name='stair-tread-bracket';
+  bracket.position.set(Math.cos(a)*.33,y-.085,Math.sin(a)*.33);
+  bracket.rotation.y=-a;
+  tower.add(bracket);
+
+  const railX=Math.cos(a)*1.31,railZ=Math.sin(a)*1.31;
+  if(i%2===0||i===stepCount-1){
+   const baluster=new T.Mesh(balusterGeometry,brass);
+   baluster.name='stair-baluster';
+   baluster.position.set(railX,y+.406,railZ);
+   tower.add(baluster);
+  }
+  railPoints.push(new T.Vector3(railX,y+.72,railZ));
  }
  railPoints.push(new T.Vector3(Math.cos(Math.PI*2*turns)*1.32,stairLandingHeight+.73,Math.sin(Math.PI*2*turns)*1.32));
  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(railPoints),260,.035,8,false),brass,'spiral-banister',0,0,0);

@@ -7,3 +7,11 @@
 .engineering-mention-source{margin-top:auto;padding-top:12px;font-size:.8rem}
 .engineering-mention:hover{background:#ffffff30}
 .engineering-mention:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.aiaa-spotlight{margin-top:28px;padding:clamp(20px,4vw,32px);border:1px solid currentColor;border-radius:3px;background:#ffffff18}
+.aiaa-spotlight h3,.aiaa-spotlight p{margin:0}
+.aiaa-spotlight h3{margin-top:8px;font:500 clamp(24px,4vw,34px)/1.2 var(--serif)}
+.aiaa-spotlight>p:not(.eyebrow){max-width:65ch;margin-top:12px;line-height:1.65}
+.aiaa-spotlight-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:22px}
+.aiaa-spotlight-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;font-weight:600;text-underline-offset:4px}
+.aiaa-spotlight-links a:hover{text-decoration-thickness:2px}
+.aiaa-spotlight-links a:focus-visible{outline:3px solid currentColor;outline-offset:4px}

@@ -70,3 +70,9 @@ Renamed the collection while preserving `/engineering` links. Added resume-backe
 ## Mercury update (October 28, 2026)
 
 Added the October 27 article "Ella Boh rocks in Dallas, talks mental health" from https://utdmercury.com/35930/life-arts/ella-boh-rocks-in-dallas-talks-mental-health/, also listed first in the owner's Mercury staff archive. All three article photographs credit Owen McGowan. `public/publications/mercury-ella-boh-{1,2,3}.webp` are sRGB web copies of the credited CMYK TIFFs, resized proportionally to at most 2000 pixels; downloaded source copies remain in ignored `output/`. The lead cutline is preserved; inline images use descriptive alt text without invented cutlines. No new license is applied.
+
+## Instagram and AIAA update (November 25, 2026)
+
+The synced Instagram snapshot confirms a November Brainfrog product-photography collaboration, October concert photography for Glaive and Tiffany Day made possible by Live Nation, and a gifted Royal Kludge S98 post with an affiliate offer and commission disclosure. Link those entries to their original Instagram posts; keep the affiliate relationship explicit and do not republish time-limited offer terms as evergreen site copy.
+
+The official AIAA UTD pages describe Comet Rocketry as its high-power rocketry branch, outline its L1 certifications and competition program, and welcome members with or without rocketry experience. AIAA UTD welcomes students of all majors and years. The Comet Rocketry project now links to the official branch and AIAA pages with a concise invitation. Owen started semester one as Comet Rocketry marketing lead and is shadowing the AIAA UTD media lead in semester two while serving on the L3 Rockets technical team.
