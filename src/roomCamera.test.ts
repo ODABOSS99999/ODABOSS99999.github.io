@@ -28,9 +28,9 @@ it('frames both side-wall features from the starting view on desktop and mobile'
   const desktop = getRoomCameraFraming(desktopAspect);
   const phone = getRoomCameraFraming(phoneAspect);
   const horizontal = 2 * Math.atan(Math.tan(desktop.fov * Math.PI / 360) * desktopAspect);
-  expect(horizontal * 180 / Math.PI).toBeCloseTo(104);
+  expect(horizontal * 180 / Math.PI).toBeCloseTo(76);
   expect(phone.fov).toBeGreaterThan(desktop.fov);
-  expect(phone.fov).toBeLessThanOrEqual(107);
+  expect(phone.fov).toBeLessThanOrEqual(100);
   expect(phone.z).toBeGreaterThan(desktop.z);
   for(const [aspect,view] of [[desktopAspect,desktop],[phoneAspect,phone]] as const){
     expect((view.z-1.5)*Math.tan(view.fov*Math.PI/360)*aspect).toBeGreaterThan(6.85);

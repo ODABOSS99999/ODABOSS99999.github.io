@@ -4,14 +4,15 @@ import {createRoomObjects} from './roomObjects3D';
 import {createFireplace} from './Fireplace';
 const setup=()=>createRoomObjects(new T.Scene(),{geometries:[],materials:[],textures:[]});
 describe('shelf models',()=>{
- it('parks the ladder at the right bookcase, clear of the fireplace',()=>{
+ it('parks the ladder at the window end of the shelf, clear of the fireplace',()=>{
   const scene=new T.Scene(),resources={geometries:[],materials:[],textures:[]};
   const ladder=createRoomObjects(scene,resources).get('ladder')!,fireplace=createFireplace(scene,resources).body;
   const wheels=ladder.children.filter(child=>child.name==='ladder-wheel');
   expect(wheels).toHaveLength(2);
   const ladderBounds=new T.Box3().setFromObject(ladder);
   const hearthBounds=new T.Box3().setFromObject(fireplace);
-  expect(ladderBounds.min.x).toBeGreaterThan(5.2);
+  expect(ladderBounds.min.x).toBeGreaterThan(1.2);
+  expect(ladderBounds.max.x).toBeLessThan(2.18);
   expect(ladderBounds.max.z).toBeLessThan(hearthBounds.min.z);
   expect(hearthBounds.min.x).toBeGreaterThan(5.6);
   for(const wheel of wheels){

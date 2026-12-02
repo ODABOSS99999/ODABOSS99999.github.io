@@ -2,7 +2,7 @@ import * as T from 'three';
 
 export const shelfCorner = { x: -5.36, z: -3.36, radius: 1.55 };
 export const shelfLevels = [.35, 1.95, 3.55, 5.15] as const;
-export const bookcase = { left: 2.18, right: 6.68, ladderX: 5.65, ladderZ: -3.52 };
+export const bookcase = { endX: 2.18, ladderX: 1.72, ladderZ: -3.52 };
 const depth = .70;
 const bayWidth = 2.62;
 
@@ -86,9 +86,9 @@ export function buildLibraryShelves(
 
   // Continue the same cabinet along the back wall below and around the window.
   const windowBay=new T.Group();
-  windowBay.position.set((shelfBays[2].x+bayWidth/2+bookcase.left)/2,0,-4.91+depth);
+  windowBay.position.set((shelfBays[2].x+bayWidth/2+bookcase.endX)/2,0,-4.91+depth);
   scene.add(windowBay);
-  const windowWidth=bookcase.left-shelfBays[2].x-bayWidth/2;
+  const windowWidth=bookcase.endX-shelfBays[2].x-bayWidth/2;
   box(0,2.66,-depth+.035,windowWidth,5.25,.06,backing,windowBay);
   box(0,.14,-depth/2,windowWidth,.31,depth+.04,millwork,windowBay);
   box(0,5.30,-depth/2,windowWidth,.19,depth+.04,millwork,windowBay);
@@ -99,15 +99,6 @@ export function buildLibraryShelves(
   }
   for(const x of [-1.17,0,1.17])box(x,1.15,-depth/2,.12,1.46,depth,wood,windowBay);
 
-  const books=new T.Group();
-  books.name='miscellaneous-bookcase';
-  books.position.set((bookcase.left+bookcase.right)/2,0,-4.91+depth);
-  scene.add(books);
-  const width=bookcase.right-bookcase.left;
-  cabinet(books,width);
-  post(books,-width/2+.07);
-  post(books,0);
-  post(books,width/2-.07);
-
-  return books;
+  post(windowBay,windowWidth/2-.07);
+  return windowBay;
 }

@@ -87,10 +87,10 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  // Two straight cabinets share their plinth and shelf levels with the curved bay.
  const books=buildLibraryShelves(scene,geometries,box,{wood,millwork,trim:brassTrim,backing:material('#494139')});
  const bookColors=['#576351','#774940','#756344','#3d555b','#8b7855','#4d414d'].map(material);
- for(let row=0;row<3;row++)for(const start of [-1.97,.25]){
+ for(let row=0;row<2;row++)for(const start of [-2.30,-1.04,.14,1.30]){
   let x=start;
-  for(let spine=0;spine<9;spine++){
-   const width=.115+((row*5+spine*3)%6)*.021,height=.59+((row*3+spine*5)%7)*.063;
+  for(let spine=0;spine<5;spine++){
+   const width=.115+((row*5+spine*3)%6)*.021,height=.40+((row*3+spine*5)%7)*.063;
    const y=shelfLevels[row]+.07+height/2;
    box(x+width/2,y,-.25,width,height,.39,bookColors[(row*2+spine)%bookColors.length],books);
    box(x+width/2,y+height*.31,-.049,width*.69,.019,.008,brassTrim,books);
@@ -254,10 +254,10 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   roundedPart(side*.93,.9,-1.48,.25,.23,1.05,chairFabric);
   box(side*.93,.48,-1.72,.09,.77,.09,wood,seated);
  }
- // The track stays on the miscellaneous bookcase, leaving all portfolio bays open.
+ // Anchor the short ladder rail at the end of the continuous window bay.
  const railZ=bookcase.ladderZ-.23;
- box(4.44,4.91,railZ,4.4,.06,.065,brassTrim);
- for(const x of [2.36,4.44,6.52])box(x,4.91,(railZ-4.24)/2,.073,.095,railZ+4.24,brassTrim);
+ box(bookcase.ladderX,4.91,railZ,.88,.06,.065,brassTrim);
+ for(const x of [bookcase.ladderX-.37,bookcase.ladderX+.37])box(x,4.91,(railZ-4.24)/2,.073,.095,railZ+4.24,brassTrim);
  let pickup:number|null=null;
 
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
