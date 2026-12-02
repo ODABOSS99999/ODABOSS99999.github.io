@@ -22,10 +22,21 @@ export function useRoomSound(muted:boolean,volume:number,setMuted:(muted:boolean
   }
  };
  useEffect(()=>{
-  const gesture=(e:Event)=>{if(e.target instanceof Element&&e.target.closest('[data-audio-toggle]'))return;if(!latest.current.muted&&!latest.current.playing)void start.current();};
+  const gesture=(e:Event)=>{
+   if(e.target instanceof Element&&e.target.closest('[data-audio-toggle]'))return;
+   if(e.type==='pointerdown'&&'pointerType' in e&&e.pointerType!=='mouse')return;
+   if(!latest.current.muted&&!latest.current.playing)void start.current();
+  };
   const visibility=()=>{if(document.hidden){generation.current++;setPlaying(false);void audio.current?.pause();}else if(intent.current&&!latest.current.muted)void start.current();};
-  document.addEventListener('pointerdown',gesture);document.addEventListener('keydown',gesture);document.addEventListener('visibilitychange',visibility);
-  return()=>{generation.current++;intent.current=false;document.removeEventListener('pointerdown',gesture);document.removeEventListener('keydown',gesture);document.removeEventListener('visibilitychange',visibility);void audio.current?.dispose();audio.current=null;};
+  const events=['pointerdown','pointerup','keydown','click'] as const;
+  for(const event of events)document.addEventListener(event,gesture);
+  document.addEventListener('visibilitychange',visibility);
+  return()=>{
+   generation.current++;intent.current=false;
+   for(const event of events)document.removeEventListener(event,gesture);
+   document.removeEventListener('visibilitychange',visibility);
+   void audio.current?.dispose();audio.current=null;
+  };
  },[]);
  useEffect(()=>{intent.current=!muted;if(muted){generation.current++;setPlaying(false);void audio.current?.pause();}else if(explicitStart.current)explicitStart.current=false;else void start.current();},[muted]);
  useEffect(()=>{audio.current?.volume(muted?0:volume);},[volume,muted]);

@@ -3,66 +3,47 @@ export type RoomSound = 'ring' | 'pickup' | 'whoosh';
 const noteFrequency = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
 function createAmbientLoop(context: AudioContext) {
-  const beat = 60 / 75;
-  const bar = beat * 4;
-  const step = beat / 2;
-  const duration = bar * 4;
-  const buffer = context.createBuffer(1, Math.round(context.sampleRate * duration), context.sampleRate);
-  const samples = buffer.getChannelData(0);
-  const chords = [
-    { notes: [48, 55, 59, 64], bass: 36, melody: [72, 74, 79, null, 76, 74, null, 71] },
-    { notes: [43, 50, 55, 59], bass: 31, melody: [71, 74, null, 76, 74, 71, 67, null] },
-    { notes: [45, 52, 55, 60], bass: 33, melody: [69, 72, 76, null, 74, 72, 69, null] },
-    { notes: [41, 48, 52, 57], bass: 29, melody: [69, 72, 76, null, 74, 72, 67, null] },
-  ].map(chord => ({
-    notes: chord.notes.map(noteFrequency),
-    bass: noteFrequency(chord.bass),
-    melody: chord.melody.map(note => note === null ? null : noteFrequency(note)),
-  }));
-
-  for (let index = 0; index < samples.length; index++) {
-    const time = index / context.sampleRate;
-    const barIndex = Math.floor(time / bar) % chords.length;
-    const chord = chords[barIndex];
-    const barTime = time % bar;
-    const beatTime = time % (beat * 2);
-    const stepIndex = Math.floor(barTime / step);
-    const stepTime = barTime % step;
-    const chordFade = Math.min(1, barTime / 0.3, (bar - barTime) / 0.3);
-    let sample = 0;
-
-    for (const note of chord.notes) {
-      const phase = 2 * Math.PI * note * time;
-      sample += (Math.sin(phase) + Math.sin(phase * 2) * 0.12) * 0.047 * chordFade;
+  const sampleRate = context.sampleRate;
+  const phraseLength = 7.2;
+  const phrases = [
+    { chord: [45, 52, 60, 64], notes: [[1.2, 71], [3.1, 72], [5.0, 67]] },
+    { chord: [41, 48, 55, 60], notes: [[1.6, 69], [4.4, 64]] },
+    { chord: [48, 55, 59, 62], notes: [[.9, 67], [2.9, 74], [5.3, 71]] },
+    { chord: [43, 50, 57, 59], notes: [[1.1, 69], [4.0, 62]] },
+    { chord: [45, 52, 59, 64], notes: [[1.7, 64], [3.8, 71], [5.6, 76]] },
+    { chord: [41, 48, 55, 60], notes: [[1.4, 72], [3.2, 67], [5.1, 69]] },
+    { chord: [38, 45, 53, 60], notes: [[2.3, 65], [4.1, 64]] },
+    { chord: [43, 50, 57, 62], notes: [[1.0, 67], [3.4, 62], [5.1, 59]] },
+  ];
+  const length = Math.round(sampleRate * phraseLength * phrases.length);
+  const buffer = context.createBuffer(2, length, sampleRate);
+  const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+  // Soft piano partials and quiet reflections give sparse notes a longer tail.
+  function strike(time: number, note: number, strength: number, pan: number) {
+    const start = Math.round(time * sampleRate);
+    const reflection = Math.round((.14 + pan * .04) * sampleRate);
+    const radians = 2 * Math.PI * noteFrequency(note);
+    const decay = note < 56 ? .81 : 1.04;
+    for (let frame = 0; frame < sampleRate * 5.8; frame++) {
+      const age = frame / sampleRate;
+      const phase = radians * age;
+      const envelope = Math.min(1, age / .022, (5.8 - age) / .6) * Math.exp(-age * decay);
+      const fundamental = Math.sin(phase) + .13 * Math.sin(phase * 1.002);
+      const overtones = .19 * Math.sin(phase * 2.004) + .063 * Math.sin(phase * 3.015);
+      const value = strength * envelope * (fundamental + overtones * Math.exp(-age * 2.4));
+      const direct = (start + frame) % length, echo = (start + frame + reflection) % length;
+      left[direct] += value * (.76 - pan * .23);
+      right[direct] += value * (.76 + pan * .23);
+      left[echo] += value * (.14 + pan * .035);
+      right[echo] += value * (.14 - pan * .035);
     }
-
-    const bassAge = beatTime;
-    const bassEnvelope = Math.exp(-bassAge * 3.8);
-    sample += Math.sin(2 * Math.PI * chord.bass * bassAge) * 0.13 * bassEnvelope;
-
-    const melodyNote = chord.melody[stepIndex];
-    if (melodyNote !== null && melodyNote !== undefined) {
-      const age = stepTime;
-      const envelope = Math.min(1, age / 0.018) * Math.exp(-age * 5.2);
-      const phase = 2 * Math.PI * melodyNote * age;
-      sample += (Math.sin(phase) + Math.sin(phase * 2) * 0.24) * 0.2 * envelope;
-    }
-
-    if (beatTime < 0.22) {
-      const kickPhase = 2 * Math.PI * (67 * beatTime - 25 * beatTime * beatTime);
-      sample += Math.sin(kickPhase) * 0.075 * Math.exp(-beatTime * 17);
-    }
-
-    const beatIndex = Math.floor(time / beat) % 4;
-    const tickTime = time % beat;
-    if ((beatIndex === 1 || beatIndex === 3) && tickTime < 0.045) {
-      sample += Math.sin(2 * Math.PI * 1050 * tickTime) * 0.018 * Math.exp(-tickTime * 105);
-    }
-
-    const loopFade = Math.min(1, time / 0.08, (duration - time) / 0.08);
-    samples[index] = Math.max(-0.9, Math.min(0.9, sample * loopFade));
   }
-
+  const voicingOffsets = [0, .35, .86, 1.72];
+  phrases.forEach(({chord, notes}, index) => {
+    const onset = index * phraseLength;
+    chord.forEach((note, voice) => strike(onset + voicingOffsets[voice], note, .088 - voice * .011, voice * .22 - .4));
+    notes.forEach(([offset, note], voice) => strike(onset + offset, note, .11 - voice * .009, .19 + voice * .12));
+  });
   return buffer;
 }
 
@@ -73,9 +54,11 @@ export class RoomAudio {
   private sources: (AudioBufferSourceNode | OscillatorNode)[] = [];
 
   async start(volume: number) {
-    if (!this.context) {
-      const context = new AudioContext();
-      this.context = context;
+    const context = this.context ?? (this.context = new AudioContext());
+    // Call resume directly in the gesture before rendering the loop.
+    await context.resume();
+    if (this.context !== context || context.state === 'closed') return;
+    if (!this.master) {
       const master = context.createGain();
       master.gain.value = 0;
       master.connect(context.destination);
@@ -87,10 +70,7 @@ export class RoomAudio {
       music.connect(master);
       music.start();
       this.sources.push(music);
-
     }
-
-    await this.context.resume();
     this.volume(volume);
   }
 

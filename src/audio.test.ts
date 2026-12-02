@@ -13,7 +13,11 @@ function fixture(){
   createOscillator:vi.fn(()=>{const value=source();tones.push(value);return value;}),
   createBufferSource:vi.fn(()=>{const value=source();sources.push(value);return value;}),
   createBiquadFilter:vi.fn(()=>{const value=filter();filters.push(value);return value;}),
-  createBuffer:vi.fn((_channels:number,length:number)=>{const samples=new Float32Array(length);buffers.push(samples);return {getChannelData:()=>samples};}),
+  createBuffer:vi.fn((channels:number,length:number)=>{
+   const samples=Array.from({length:channels},()=>new Float32Array(length));
+   buffers.push(...samples);
+   return {getChannelData:(channel:number)=>samples[channel]};
+  }),
   resume:vi.fn(async()=>{context.state='running';}),suspend:vi.fn(async()=>{context.state='suspended';}),close:vi.fn(async()=>{context.state='closed';})};
  const construct=vi.fn(function(){return context;});vi.stubGlobal('AudioContext',construct);
  return {audio:new RoomAudio(),context,construct,gains,sources,tones,filters,buffers};
@@ -22,13 +26,13 @@ afterEach(()=>vi.unstubAllGlobals());
 describe('room music loop',()=>{
  it('starts a full, audible original melody-and-chord loop after audio is unlocked',async()=>{
   const f=fixture();await f.audio.start(.5);
-  const music=f.sources[0]!,samples=f.buffers[0]!;
+  const music=f.sources[0]!,left=f.buffers[0]!,right=f.buffers[1]!;
   expect(music.loop).toBe(true);expect(music.start).toHaveBeenCalledOnce();
-  expect(samples).toHaveLength(102400);
-  expect(samples[0]).toBe(0);
-  expect(samples.reduce((peak,sample)=>Math.max(peak,sample),0)).toBeGreaterThan(.2);
-  expect(samples.reduce((trough,sample)=>Math.min(trough,sample),0)).toBeLessThan(-.2);
-  expect(Math.abs(samples[samples.length-1]!)).toBeLessThan(.001);
+  expect(f.context.createBuffer).toHaveBeenCalledWith(2,460800,8000);
+  expect(left.some((sample,index)=>Math.abs(sample-right[index]!)>.01)).toBe(true);
+  expect(left.reduce((peak,sample)=>Math.max(peak,sample),0)).toBeGreaterThan(.08);
+  expect(left.reduce((trough,sample)=>Math.min(trough,sample),0)).toBeLessThan(-.08);
+  expect(Math.abs(left[left.length-1]!-left[0]!)).toBeLessThan(.002);
   expect(f.context.resume).toHaveBeenCalledOnce();
   expect(f.gains[0]!.gain.setTargetAtTime).toHaveBeenCalledWith(.5,10,.08);
   await f.audio.dispose();

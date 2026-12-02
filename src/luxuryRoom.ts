@@ -3,6 +3,29 @@ import { blendLight } from './roomLighting';
 import type { LightingWeights } from './roomLighting';
 
 export type RoomResources={geometries:T.BufferGeometry[];materials:T.Material[]};
+export const ceilingHeight=5.98;
+export const fireplaceWall={x:6.65,z:.12};
+const corner={x:-6.91,z:-4.91,r:1.55};
+
+function curvedCorner(shape:T.Shape|T.Path,inset:number){
+ const {x,z,r}=corner;
+ shape.absarc(x+r,z+r,r-inset,Math.PI,Math.PI*1.5,false);
+}
+
+export function addCurvedWall(scene:T.Scene,resources:RoomResources,material:T.Material){
+ const profile=new T.Shape();
+ profile.moveTo(corner.x,corner.z);
+ profile.lineTo(corner.x,corner.z+corner.r);
+ curvedCorner(profile,0);
+ profile.closePath();
+ const geometry=new T.ExtrudeGeometry(profile,{depth:ceilingHeight,bevelEnabled:false,curveSegments:24});
+ geometry.rotateX(Math.PI/2);
+ const wall=new T.Mesh(geometry,material);
+ wall.position.y=ceilingHeight;
+ resources.geometries.push(geometry);
+ scene.add(wall);
+}
+
 export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  const {geometries,materials}=resources;
  function mat(color:string,metalness=0,roughness=.65){const m=new T.MeshStandardMaterial({color,metalness,roughness});materials.push(m);return m;}
@@ -12,26 +35,28 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  function box(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material){return mesh(new T.BoxGeometry(w,h,d),m,x,y,z);}
  function ring(x:number,y:number,z:number,r:number,tube:number,m:T.Material,parent:T.Object3D=scene){const o=mesh(new T.TorusGeometry(r,tube,6,64),m,x,y,z,parent);o.rotation.x=Math.PI/2;return o;}
  function rod(a:T.Vector3,b:T.Vector3,r:number,m:T.Material,parent:T.Object3D=scene){const d=b.clone().sub(a),o=mesh(new T.CylinderGeometry(r,r,d.length(),8),m,0,0,0,parent);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;}
- // A taller coffered plaster ceiling opens the room above the gallery walls.
- box(0,8.42,4,14,.16,18,ivory);
- // One closed profile per band keeps the wall corners joined without exposed
- // rectangular ends or overlapping faces at the ceiling returns.
- function crown(y:number,inset:number,width:number,height:number,m:T.Material){
-  const outer=new T.Shape();outer.moveTo(-7+inset,-5+inset);outer.lineTo(7-inset,-5+inset);outer.lineTo(7-inset,13-inset);outer.lineTo(-7+inset,13-inset);outer.closePath();
-  const hole=new T.Path(),innerX=7-inset-width,back=-5+inset+width,front=13-inset-width;
-  hole.moveTo(-innerX,back);hole.lineTo(-innerX,front);hole.lineTo(innerX,front);hole.lineTo(innerX,back);hole.closePath();outer.holes.push(hole);
-  const geometry=new T.ExtrudeGeometry(outer,{depth:height,bevelEnabled:false});
+ // A shallow coffer and stepped crown follow the curved library corner.
+ box(0,ceilingHeight+.055,4,14,.11,18,ivory);
+ function roomProfile(path:T.Shape|T.Path,inset:number){
+  curvedCorner(path,inset);
+  path.lineTo(6.91-inset,-4.91+inset);
+  path.lineTo(6.91-inset,12.91-inset);
+  path.lineTo(-6.91+inset,12.91-inset);
+  path.closePath();
+ }
+ function band(y:number,inset:number,width:number,height:number,m:T.Material){
+  const outer=new T.Shape(),inner=new T.Path();
+  roomProfile(outer,inset);
+  roomProfile(inner,inset+width);
+  outer.holes.push(inner);
+  const geometry=new T.ExtrudeGeometry(outer,{depth:height,bevelEnabled:false,curveSegments:24});
   geometry.rotateX(Math.PI/2);
   return mesh(geometry,m,0,y+height/2,0);
  }
- for(const [y,width] of [[8.02,.2],[8.16,.25],[8.29,.3]] as const)crown(y,0,width,.09,plaster);
- crown(7.99,.335,.035,.025,gold);
- for(const x of [-5,-2,1,4])box(x,8.29,4,.12,.16,17.5,plaster);
- for(const z of [-3,0,3,6,9,12])box(0,8.29,z,13.5,.16,.12,plaster);
- for(const x of [-5,-2,1,4])for(const z of [-3,0,3,6,9,12]){
-  box(x+1.43,8.32,z+1.44,2.65,.025,.025,gold);
-  box(x+.1,8.32,z+1.4,.025,.025,2.65,gold);
- }
+ for(const [drop,width] of [[.25,.15],[.14,.21],[.045,.28]] as const)band(ceilingHeight-drop,0,width,.09,plaster);
+ band(ceilingHeight-.295,.135,.035,.021,gold);
+ for(const x of [-4.45,-1.65,1.15,3.95])box(x,ceilingHeight-.07,4,.11,.14,17.5,plaster);
+ for(const z of [-2.7,.2,3.1,6,8.9,11.8])box(0,ceilingHeight-.07,z,13.5,.14,.11,plaster);
  // Build each wall in local coordinates so rails and closed panel frames share
  // the same heights and profile, including where the walls meet at the corners.
  function wainscot(length:number,x:number,z:number,rotation:number,gap?:readonly [number,number]){
@@ -54,10 +79,21 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
    for(const y of [.435,1.555])trim(center,y,.04,width,.025,.05,gold);
   }
  }
- wainscot(13.8,0,-4.84,0,[-6.36,1.16]);
+ const backStart=corner.x+corner.r, leftStart=corner.z+corner.r;
+ const backCenter=(backStart+6.9)/2,leftCenter=(leftStart+12.96)/2;
+ wainscot(6.9-backStart,backCenter,-4.84,0,[backStart-backCenter,1.95-backCenter]);
  wainscot(13.8,0,12.84,Math.PI);
- wainscot(17.84,-6.84,4.08,Math.PI/2,[4.8,7.36]);
- wainscot(17.84,6.84,4.08,-Math.PI/2);
+ wainscot(12.96-leftStart,-6.84,leftCenter,Math.PI/2);
+ wainscot(17.84,6.84,4.08,-Math.PI/2,[fireplaceWall.z-5.36,fireplaceWall.z-2.8]);
+ for(const [y,width,height,m] of [[.145,.13,.29,walnut],[.35,.13,.07,walnut],[1.65,.13,.07,walnut],[1.78,.14,.035,gold]] as const){
+  const arc=new T.Shape();
+  curvedCorner(arc,0);
+  arc.absarc(corner.x+corner.r,corner.z+corner.r,corner.r-width,Math.PI*1.5,Math.PI,true);
+  arc.closePath();
+  const geometry=new T.ExtrudeGeometry(arc,{depth:height,bevelEnabled:false,curveSegments:24});
+  geometry.rotateX(Math.PI/2);
+  mesh(geometry,m,0,y+height/2,0);
+ }
  // Minecraft-inspired night sky, built from crisp square geometry.
  const sky=new T.MeshBasicMaterial({color:'#101a39'});materials.push(sky);
  box(4.3,4.12,-4.71,3.45,2.16,.1,walnut);box(4.3,4.12,-4.64,3.2,1.94,.035,sky);
@@ -85,9 +121,10 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  const medallion=ring(0,.033,4,1,.018,thread);medallion.scale.set(1,1.4,.08);
  for(let i=0;i<12;i++){const a=i*Math.PI/6;const petal=ring(Math.cos(a)*.5,.034,4+Math.sin(a)*.7,.18,.01,thread);petal.scale.set(.8,1.3,.08);}
  // A chandelier with curved brass arms, candle bulbs, and faceted crystal drops.
- const chandelier=new T.Group();chandelier.position.set(.75,1.2,-1.4);scene.add(chandelier);
- const cx=.75,cz=-1.4;ring(0,5.92,0,.65,.055,plaster,chandelier);ring(0,5.90,0,.43,.02,gold,chandelier);
- rod(new T.Vector3(0,5.92,0),new T.Vector3(0,5.08,0),.025,gold,chandelier);
+ const chandelier=new T.Group();chandelier.position.set(.55,1.42,1);chandelier.scale.setScalar(.75);scene.add(chandelier);
+ const mount=(ceilingHeight-chandelier.position.y-.06)/chandelier.scale.y;
+ ring(0,mount,0,.38,.055,plaster,chandelier);ring(0,mount-.05,0,.26,.02,gold,chandelier);
+ rod(new T.Vector3(0,mount,0),new T.Vector3(0,5.08,0),.025,gold,chandelier);
  ring(0,4.78,0,.78,.035,gold,chandelier);ring(0,4.49,0,.45,.027,gold,chandelier);
  const glow=new T.MeshStandardMaterial({color:'#fff1c7',emissive:'#ffd691',emissiveIntensity:2.3,roughness:.4});materials.push(glow);
  const crystal=new T.MeshPhysicalMaterial({color:'#e6e8d8',metalness:.12,roughness:.12,transparent:true,opacity:.65});materials.push(crystal);
@@ -102,7 +139,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
   const drop=mesh(new T.OctahedronGeometry(.09),crystal,dx*.76,4.45,dz*.76,chandelier);drop.scale.y=1.8;
  }
  const pendant=mesh(new T.OctahedronGeometry(.16),crystal,0,4.28,0,chandelier);pendant.scale.y=1.8;
- const light=new T.PointLight('#ffdb9a',14,15,2);light.position.set(cx,6.1,cz);scene.add(light);
+ const light=new T.PointLight('#ffdb9a',14,15,2);light.position.copy(chandelier.position);light.position.y=5.02;scene.add(light);
  return {update:(weights:LightingWeights)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);drapes.forEach(g=>{g.scale.x=1+weights.darkroom*2.05;});light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);}};
 }
 

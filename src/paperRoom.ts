@@ -11,7 +11,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {OutlinePass} from 'three/addons/postprocessing/OutlinePass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {createRoomObjects} from './roomObjects3D';
-import { addLuxuryDetails, createTurntable } from './luxuryRoom';
+import { addCurvedWall, addLuxuryDetails, ceilingHeight, createTurntable, fireplaceWall } from './luxuryRoom';
 import { createFireplace } from './Fireplace';
 import { loadInstagramSnapshot } from './instagramMedia';
 import { pickRoomItem } from './roomHitTargets';
@@ -32,7 +32,10 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const items=new Map<string,T.Group>(),base=new Map<string,T.Vector3>();
  function card(id:string,markup:string,x:number,y:number,z:number,w:number,h:number){const g=new T.Group();g.position.set(x,y,z);g.userData.id=id;g.userData.paper=true;const m=new T.MeshBasicMaterial({map:texture(markup),transparent:true,side:T.DoubleSide,depthWrite:false});materials.push(m);paperTints.push(m);const geo=new T.PlaneGeometry(w,h);geometries.push(geo);const mesh=new T.Mesh(geo,m);g.add(mesh);scene.add(g);items.set(id,g);base.set(id,g.position.clone());return g;}
  // Full room, seen at seated eye height; no orbiting dollhouse camera.
- box(0,-.12,0,14,.2,28,wood);box(0,4.2,-5,14,8.4,.18,wall);box(0,4.2,13,14,8.4,.18,wall);box(-7,4.2,4,.18,8.4,18,wall);box(7,4.2,4,.18,8.4,18,wall);
+ box(0,-.12,0,14,.2,28,wood);
+ for(const z of [-5,13])box(0,ceilingHeight/2,z,14,ceilingHeight,.18,wall);
+ for(const x of [-7,7])box(x,ceilingHeight/2,4,.18,ceilingHeight,18,wall);
+ addCurvedWall(scene,{geometries,materials},wall);
  for(let x=-7;x<7;x+=.7)box(x,.001,0,.018,.008,27,edge);
  const weave=document.createElement('canvas');weave.width=weave.height=32;
  const yarn=weave.getContext('2d')!;
@@ -51,7 +54,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const fireplace=createFireplace(scene,{geometries,materials});
  const luxury=addLuxuryDetails(scene,{geometries,materials});
  // The recommendation frame fits the recessed panel above the fireplace.
- const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(-6.275,3.98,-2);letter.rotation.y=Math.PI/2;letter.scale.setScalar(.81);scene.add(letter);
+ const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(fireplaceWall.x-.375,3.83,fireplaceWall.z);letter.rotation.y=-Math.PI/2;letter.scale.setScalar(.81);scene.add(letter);
  const letterCanvas=document.createElement('canvas');letterCanvas.width=900;letterCanvas.height=1200;
  const pen=letterCanvas.getContext('2d')!;
  pen.fillStyle='#eee5cf';pen.fillRect(0,0,900,1200);
@@ -81,17 +84,24 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  for(const y of [-1.13,1.13])box(0,y,.094,1.67,.018,.035,brassTrim,letter);
  letter.userData.id='recommendations';items.set('recommendations',letter);base.set('recommendations',letter.position.clone());
  // Closed backs, a continuous plinth, and a cornice make the shelves one built-in cabinet.
- const shelfX=-2.6,shelfZ=-4.55;
- const shelfBacking=material('#3c4336');
- box(shelfX,2.66,-4.891,7.45,5.25,.031,shelfBacking);
+ const shelfShift=.76,shelfX=-2.6+shelfShift,shelfZ=-4.55;
+ const uprights=[-6.25,-3.8,-1.4,1.05].map(x=>x+shelfShift);
+ const shelfBacking=material('#494139'),recess=material('#383530');
+ box(shelfX,2.66,-4.891,7.45,5.25,.031,recess);
+ for(let bay=1;bay<uprights.length;bay++){
+  const left=uprights[bay-1],right=uprights[bay];
+  box((left+right)/2,2.68,-4.869,right-left-.27,4.78,.018,shelfBacking);
+ }
  box(shelfX,.14,-4.43,7.48,.32,.98,millwork);
  box(shelfX,.06,-3.925,7.55,.12,.08,wood);
  box(shelfX,5.26,-4.44,7.58,.25,1.05,millwork);
  box(shelfX,5.43,-4.44,7.72,.10,1.12,wood);
  box(shelfX,5.23,-3.895,7.58,.025,.025,brassTrim);
- for(const x of [-6.25,-3.8,-1.4,1.05]){
+ for(const x of uprights){
   box(x,2.72,shelfZ+.15,.15,4.92,.76,wood);
   box(x,2.72,-3.997,.21,4.92,.06,millwork);
+  box(x,2.72,-3.959,.105,4.72,.024,wood);
+  for(const y of [.35,5.12])box(x,y,-3.935,.25,.15,.064,wood);
  }
  for(const y of [.35,1.95,3.55,5.15]){
   box(shelfX,y,shelfZ+.1,7.4,.14,.91,wood);
@@ -101,7 +111,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const shelfDiffuser=new T.MeshStandardMaterial({color:'#c0a780',emissive:'#ffd79d',emissiveIntensity:0,roughness:.74});
  materials.push(shelfDiffuser);
  const displayLights:T.SpotLight[]=[];
- for(const x of [-5.02,-2.6,-.17])for(const y of [5.055,3.455]){
+ for(const x of [-5.02,-2.6,-.17].map(x=>x+shelfShift))for(const y of [5.055,3.455]){
   box(x,y,-3.982,.92,.056,.14,brassTrim);
   box(x,y-.032,-3.982,.80,.015,.10,shelfDiffuser);
   const light=new T.SpotLight('#ffdcab',0,2.35,.83,.90,2);
@@ -110,17 +120,18 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   displayLights.push(light);
   scene.add(light,light.target);
  }
- box(-6.195,5.075,-2,.23,.06,.86,brassTrim);
- box(-6.17,5.038,-2,.14,.018,.75,shelfDiffuser);
+ box(fireplaceWall.x-.455,4.95,fireplaceWall.z,.23,.06,.86,brassTrim);
+ box(fireplaceWall.x-.48,4.913,fireplaceWall.z,.14,.018,.75,shelfDiffuser);
  const pictureLight=new T.SpotLight('#ffdcab',0,2.35,.71,.88,2);
- pictureLight.position.set(-6.08,5.02,-2);
- pictureLight.target.position.set(-6.29,4.08,-2);
+ pictureLight.position.set(fireplaceWall.x-.57,4.895,fireplaceWall.z);
+ pictureLight.target.position.set(fireplaceWall.x-.36,3.82,fireplaceWall.z);
  scene.add(pictureLight,pictureLight.target);
  const modeled=createRoomObjects(scene,{geometries,materials,textures});
+ for(const id of ['photography','about','favorites','published','engineering'])modeled.get(id)!.position.x+=shelfShift;
  modeled.forEach((group,id)=>{items.set(id,group);base.set(id,group.position.clone());});
  const receiver=modeled.get('receiver')!;
  // The graphs are actual raised strokes, separate from the printed ledger face.
- const board=card('stats',svg(''),-.30,4.22,-4.34,2.08,1.42);
+ const board=card('stats',svg(''),-.30+shelfShift,4.22,-4.34,2.08,1.42);
  // Rest the frame on the shelf with breathing room above and beside it.
  board.scale.setScalar(.8);
  const boardMaterial=(board.children[0] as T.Mesh).material as T.MeshBasicMaterial;
@@ -154,7 +165,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const updateBoard=async()=>{try{const stats=await loadStats();if(!disposed)renderBoard(stats);}catch{/* Keep the dated graphs visible when the live source is unavailable. */}};
  const refreshBoard=()=>{if(!document.hidden)void updateBoard();};window.addEventListener('focus',refreshBoard);document.addEventListener('visibilitychange',refreshBoard);queueMicrotask(refreshBoard);const statsTimer=setInterval(refreshBoard,60000);
  // Record sleeves occupy the lower bays; art is shown only from verified sources.
- const records=new T.Group();records.userData.id='music';scene.add(records);items.set('music',records);base.set('music',records.position.clone());
+ const records=new T.Group();records.userData.id='music';records.position.x=shelfShift;scene.add(records);items.set('music',records);base.set('music',records.position.clone());
  const recordFaces:{face:T.Mesh;fallback:T.Group;material:T.MeshLambertMaterial;source?:string;version:number}[]=[];
  for(let bay=0;bay<2;bay++){
   const center=-2.6+bay*2.43;
@@ -207,8 +218,8 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   box(x,.55,-1.454,1.16,.58,.028,wood);
  }
  // A dedicated record player bay, bottom left.
- const turntable=createTurntable(scene,{geometries,materials});turntable.body.position.set(-5.02,.64,-4.03);turntable.body.scale.setScalar(.9);
- const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),-5.02,1.2,-3.8,1.2,.8);notes.visible=false;
+ const turntable=createTurntable(scene,{geometries,materials});turntable.body.position.set(-5.02+shelfShift,.64,-4.03);turntable.body.scale.setScalar(.9);
+ const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),-5.02+shelfShift,1.2,-3.8,1.2,.8);notes.visible=false;
  // Visible knees, shoes and chair arms make this a seated first-person view.
  const seated=new T.Group();scene.add(seated);
  const trousers=material('#41484a'),shoes=material('#302a23'),chairFabric=material('#41574a');
@@ -224,13 +235,14 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   roundedPart(side*.93,.9,-1.48,.25,.23,1.05,chairFabric);
   box(side*.93,.48,-1.72,.09,.77,.09,wood,seated);
  }
- // A rolling ladder in front of the shelf rail.
- // Extend the rail into the clear space beside the bookcase for parking.
- box(-2.025,4.95,-3.5,8.65,.055,.06,brassTrim);
- for(const x of [-6.25,-3.8,-1.4,1.05]){
-  box(x,4.95,-3.74,.085,.095,.48,brassTrim);
+ // The parked ladder clips to a short rail on the curved wall's return.
+ const ladder=modeled.get('ladder')!;
+ const railZ=ladder.position.z,railX=-6.54;
+ box(railX,4.95,railZ,.065,.055,1.43,brassTrim);
+ for(const z of [railZ-.64,railZ+.64]){
+  box(-6.71,4.95,z,.42,.09,.075,brassTrim);
+  box(-6.885,4.95,z,.045,.16,.15,millwork);
  }
- box(2.22,4.95,-4.22,.085,.095,1.39,brassTrim);
  let pickup=0;
 
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
@@ -302,7 +314,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  renderer.setAnimationLoop(time=>{if(disposed)return;if(document.hidden){previousFrame=null;return;}const elapsed=previousFrame===null?0:Math.min(Math.max((time-previousFrame)/1000,0),.05);previousFrame=time;const s=state(),motion=roomMotionEnabled(s.motion,reduced.matches,!document.hidden);if(motion)motionTime+=elapsed*1000;const t=motionTime/1000;const view=advanceRoomView({yaw,pitch},{yaw:targetYaw,pitch:targetPitch},elapsed,motion);yaw=view.yaw;pitch=view.pitch;camera.rotation.set(pitch,-yaw,0);
   if(lastPointer&&!down){focus=null;setHover(pick(lastPointer)?.id||null);}
   const active=over||focus;const selected=active?items.get(active):undefined;outline.selectedObjects=selected?(selected.userData.highlightObjects??[selected]):[];host.dataset.highlighted=active||'';
-  items.forEach((g,id)=>{g.position.copy(base.get(id)!);g.rotation.set(0,id==='recommendations'?Math.PI/2:0,0);});
+  items.forEach((g,id)=>{g.position.copy(base.get(id)!);if(id==='receiver')g.rotation.z=0;});
   fireplace.update(motionTime,motion);
   turntable.update(motionTime,s.playing,motion);
   modeled.get('engineering')?.userData.updateScreen?.(motionTime,motion);

@@ -1,22 +1,24 @@
 import * as T from 'three';
+import { ceilingHeight, fireplaceWall } from './luxuryRoom';
 import type { RoomResources } from './luxuryRoom';
 
 export function createFireplace(scene:T.Scene,{geometries,materials}:RoomResources){
- const body=new T.Group();body.position.set(-6.65,0,-2);body.rotation.y=Math.PI/2;body.userData.id='fireplace';scene.add(body);
+ const body=new T.Group();body.position.set(fireplaceWall.x,0,fireplaceWall.z);body.rotation.y=-Math.PI/2;body.userData.id='fireplace';scene.add(body);
  const mat=(color:string)=>{const m=new T.MeshStandardMaterial({color,roughness:.9});materials.push(m);return m;};
  const stone=mat('#b4a58c'),trim=mat('#d2c4a7'),soot=mat('#171411'),iron=mat('#302923'),log=mat('#493021');
  const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>{const g=new T.BoxGeometry(w,h,d);geometries.push(g);const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);body.add(mesh);return mesh;};
  // Continuous masonry joins the wall and ceiling; the opening has real depth.
  const chimney=new T.Group();chimney.name='built-in-chimney';body.add(chimney);
  const masonry=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>{const part=box(x,y,z,w,h,d,m);chimney.add(part);return part;};
- masonry(0,4.15,-.02,2.55,3.7,.66,stone);
- masonry(0,5.59,.025,2.67,.12,.75,trim);
- masonry(0,5.75,.06,2.78,.2,.82,trim);
- masonry(0,5.91,.09,2.9,.12,.88,trim);
- masonry(0,7.18,-.08,2.32,2.43,.52,stone);
+ masonry(0,3.79,-.02,2.55,2.98,.66,stone);
+ masonry(0,5.17,.025,2.67,.11,.75,trim);
+ masonry(0,5.29,.06,2.78,.14,.82,trim);
+ masonry(0,5.4,.09,2.9,.08,.88,trim);
+ const flueBase=5.44;
+ masonry(0,(flueBase+ceilingHeight)/2,-.08,2.32,ceilingHeight-flueBase,.52,stone);
  // Quiet inset above the mantel, using the same warm limestone.
- masonry(0,3.95,.319,2.13,2.55,.025,trim);
- masonry(0,3.95,.337,1.99,2.41,.018,stone);
+ masonry(0,3.83,.319,2.13,2.43,.025,trim);
+ masonry(0,3.83,.337,1.99,2.29,.018,stone);
  box(0,.08,.16,2.92,.16,1.24,stone);
  box(0,.19,.16,3.02,.06,1.3,trim);
  box(0,1.08,-.32,2.55,1.94,.1,stone);

@@ -2,26 +2,22 @@ import * as T from 'three';
 import {describe,expect,it} from 'vitest';
 import {createRoomObjects} from './roomObjects3D';
 import {createFireplace} from './Fireplace';
-import {shelfLadderBounds} from './ShelfLadder';
 const setup=()=>createRoomObjects(new T.Scene(),{geometries:[],materials:[],textures:[]});
 describe('shelf models',()=>{
- it('grounds the ladder wheels and keeps them clear of the hearth throughout travel',()=>{
+ it('parks the ladder flat against the left return, clear of the display and opposite the hearth',()=>{
   const scene=new T.Scene(),resources={geometries:[],materials:[],textures:[]};
   const ladder=createRoomObjects(scene,resources).get('ladder')!,fireplace=createFireplace(scene,resources).body;
   const wheels=ladder.children.filter(child=>child.name==='ladder-wheel');
   expect(wheels).toHaveLength(2);
-  fireplace.updateWorldMatrix(true,true);
-  const hearth=fireplace.children.filter(child=>child instanceof T.Mesh&&child.position.y<.22);
-  expect(hearth).toHaveLength(2);
-  for(const x of [shelfLadderBounds.min,shelfLadderBounds.max]){
-   ladder.position.x=x;ladder.updateWorldMatrix(true,true);
-   for(const wheel of wheels){
-    const bounds=new T.Box3().setFromObject(wheel);
-    expect(bounds.min.y).toBeCloseTo(-.02,6);
-    const axle=new T.Vector3(0,1,0).applyQuaternion(wheel.quaternion);
-    expect(Math.abs(axle.z)).toBeCloseTo(1,6);
-    for(const stone of hearth)expect(bounds.min.x).toBeGreaterThan(new T.Box3().setFromObject(stone).max.x);
-   }
+  const ladderBounds=new T.Box3().setFromObject(ladder);
+  const hearthBounds=new T.Box3().setFromObject(fireplace);
+  expect(ladderBounds.max.x).toBeLessThan(-5.6);
+  expect(ladderBounds.min.z).toBeGreaterThan(-3);
+  expect(hearthBounds.min.x).toBeGreaterThan(5.6);
+  for(const wheel of wheels){
+   expect(new T.Box3().setFromObject(wheel).min.y).toBeCloseTo(-.02,6);
+   const axle=new T.Vector3(0,1,0).applyQuaternion(wheel.getWorldQuaternion(new T.Quaternion()));
+   expect(Math.abs(axle.x)).toBeCloseTo(1,6);
   }
  });
  it('mounts square pixelated item frames flush to the wall without easels',()=>{
@@ -42,13 +38,16 @@ describe('shelf models',()=>{
  it('gives the butler a subtle idle pose that settles when motion is disabled',()=>{
   const butler=setup().get('butler')!,head=butler.getObjectByName('butler-idle-head')!;
   const update=butler.userData.updateIdle as (time:number,motion:boolean)=>void;
+  const body=butler.getObjectByName('butler-idle-body')!;
   update(4000,true);
+  expect(body.position.y).toBeGreaterThan(0);
   expect(head.rotation.y).not.toBe(0);
   expect(head.rotation.x).not.toBe(0);
   update(4000,false);
   expect(head.rotation.x).toBe(0);
   expect(head.rotation.y).toBe(0);
-  expect(butler.rotation.z).toBe(0);
+  expect(body.position.y).toBe(0);
+  expect(body.rotation.z).toBe(0);
  });
  it('shows a lit pixel game and freezes it for reduced motion',()=>{
   const engineering=setup().get('engineering')!,screen=engineering.getObjectByName('handheld-screen') as T.Mesh,player=engineering.getObjectByName('handheld-player')!;

@@ -1,4 +1,3 @@
-import { shelfLadderBounds } from './ShelfLadder';
 import * as T from 'three';
 
 type Resources={geometries:T.BufferGeometry[];materials:T.Material[];textures:T.Texture[]};
@@ -166,19 +165,44 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  engineering.userData.updateScreen=(time:number,motion:boolean)=>{const step=motion?Math.floor(time/350)%8:0;player.position.x=-.08+step*.021;player.position.y=.16+(motion&&step%4===2?.025:0);};
  const phone=group('contact',5.8,1.7,-3.55);rounded(phone,0,-.27,0,1,.29,.63,dark,.12);const dial=cyl(phone,0,-.08,.1,.25,.25,.045,brass,40);dial.rotation.x=.28;for(let i=0;i<10;i++){const a=i*Math.PI/5;cyl(phone,Math.sin(a)*.18,-.047,.1+Math.cos(a)*.18,.038,.038,.013,black,12);}for(const x of [-.37,.37])cyl(phone,x,.02,-.12,.045,.065,.3,brass);
  const receiver=group('receiver',5.8,1.7,-3.55);rod(receiver,v(-.35,.21,-.12),v(.35,.21,-.12),.075,dark);for(const x of [-.4,.4]){const ear=ball(receiver,x,.12,-.12,.145,dark);ear.scale.set(1,1,.9);cyl(receiver,x,.005,-.12,.12,.13,.04,brass);}const cordPoints=Array.from({length:81},(_,i)=>v(.45+.04*Math.sin(i*.9),.1-i*.008,-.1+.04*Math.cos(i*.9)));mesh(phone,new T.TubeGeometry(new T.CatmullRomCurve3(cordPoints),100,.016,6,false),black);
- const butler=group('butler',3.85,2.03,-2.95),torso=cyl(butler,0,-.35,0,.33,.44,1.22,dark);torso.scale.z=.65;box(butler,0,-.24,.23,.29,.73,.03,ivory);for(const x of [-1,1]){rod(butler,v(x*.31,.1,0),v(x*.49,-.65,.12),.115,dark);ball(butler,x*.49,-.68,.12,.12,ivory);const bow=mesh(butler,new T.ConeGeometry(.1,.15,3),red,x*.073,.02,.28);bow.rotation.z=x*Math.PI/2;}cyl(butler,0,.32,0,.115,.13,.24,skin);
- const butlerHead=new T.Group();butlerHead.position.y=.32;butlerHead.name='butler-idle-head';butler.add(butlerHead);
- const head=ball(butlerHead,0,.34,0,.28,skin);head.scale.y=1.25;const hair=ball(butlerHead,0,.52,-.04,.28,silver);hair.scale.set(1,.65,.85);for(const x of [-.1,.1])ball(butlerHead,x,.36,.252,.025,black);const nose=ball(butlerHead,0,.27,.275,.045,skin);nose.scale.y=1.4;rod(butlerHead,v(-.08,.16,.25),v(.08,.16,.25),.012,dark);
- butler.userData.updateIdle=(time:number,motion:boolean)=>{const t=motion?time/1000:0;butlerHead.rotation.y=motion?Math.sin(t*.38)*.035:0;butlerHead.rotation.x=motion?Math.sin(t*.55)*.012:0;torso.rotation.z=motion?Math.sin(t*.42)*.006:0;};
+ const butler=group('butler',3.85,2.03,-2.95);
+ const upperBody=new T.Group();upperBody.name='butler-idle-body';butler.add(upperBody);
+ const torso=cyl(upperBody,0,-.35,0,.33,.44,1.22,dark);torso.scale.z=.65;
+ const shirt=box(upperBody,0,-.24,.266,.29,.73,.03,ivory);shirt.rotation.x=-.11;
+ for(const x of [-1,1]){
+  rod(upperBody,v(x*.31,.1,0),v(x*.49,-.65,.12),.115,dark);
+  ball(upperBody,x*.49,-.68,.12,.12,ivory);
+  const bow=mesh(upperBody,new T.ConeGeometry(.1,.15,3),red,x*.073,.02,.28);bow.rotation.z=x*Math.PI/2;
+ }
+ cyl(upperBody,0,.32,0,.115,.13,.24,skin);
+ const butlerHead=new T.Group();butlerHead.position.y=.32;butlerHead.name='butler-idle-head';upperBody.add(butlerHead);
+ const head=ball(butlerHead,0,.34,0,.28,skin);head.scale.y=1.25;
+ const hair=ball(butlerHead,0,.52,-.04,.28,silver);hair.scale.set(1,.65,.85);
+ const eyes=[-.1,.1].map(x=>ball(butlerHead,x,.36,.252,.025,black));
+ const nose=ball(butlerHead,0,.27,.275,.045,skin);nose.scale.y=1.4;
+ rod(butlerHead,v(-.08,.16,.25),v(.08,.16,.25),.012,dark);
+ butler.userData.updateIdle=(time:number,motion:boolean)=>{
+  const t=motion?time/1000:0;
+  const breath=(1-Math.cos(t*1.65))/2;
+  upperBody.position.y=.023*breath;
+  upperBody.scale.z=1+.018*breath;
+  upperBody.rotation.z=Math.sin(t*.66)*.014;
+  const glance=Math.sin(t*.48)**3;
+  butlerHead.rotation.y=glance*.15;
+  butlerHead.rotation.x=Math.sin(t*.71)*.035;
+  const blink=Math.max(0,1-Math.abs((t%5.7)-2.7)/.105);
+  for(const eye of eyes)eye.scale.y=1-.94*blink;
+ };
  const lamp=group('lamp',5.03,1.8,-1.95);cyl(lamp,0,-.49,0,.27,.32,.065,brass);cyl(lamp,0,-.14,0,.027,.04,.7,brass);const shadeMaterial=mat('#d6c49a');shadeMaterial.side=T.DoubleSide;mesh(lamp,new T.CylinderGeometry(.27,.49,.52,40,1,true),shadeMaterial,0,.37,0);for(const y of [.11,.63]){const rim=mesh(lamp,new T.TorusGeometry(y===.11?.49:.27,.015,8,40),brass,0,y,0);rim.rotation.x=Math.PI/2;}const glow=mat('#fff0c4');glow.emissive=new T.Color('#ffc679');glow.emissiveIntensity=1.5;ball(lamp,0,.29,0,.095,glow);rod(lamp,v(.13,.2,0),v(.13,-.03,0),.008,brass);ball(lamp,.13,-.045,0,.024,brass);lamp.userData.switchPosition=v(.13,-.045,0);lamp.userData.bulb=glow;
  // The table stays in place when the lamp reacts to hover or selection.
  const table=new T.Group();scene.add(table);table.position.set(5.03,0,-1.95);cyl(table,0,1.22,0,.39,.39,.12,walnut,40);cyl(table,0,1.285,0,.38,.38,.015,brass,40);cyl(table,0,.67,0,.075,.12,1.05,walnut);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;rod(table,v(0,.29,0),v(Math.cos(a)*.33,.08,Math.sin(a)*.33),.06,walnut);}
- const ladder=group('ladder',shelfLadderBounds.max,2.48,-3.28);
+ const ladder=group('ladder',-6.31,2.48,-2.52);
+ ladder.rotation.y=Math.PI/2;
  const wheelRadius=.105,wheelY=-.02+wheelRadius-ladder.position.y;
  for(const x of [-.33,.33]){
   const rail=box(ladder,x,0,0,.065,4.65,.12,walnut);rail.rotation.x=-.085;
   const strip=box(ladder,x,0,.07,.018,4.65,.012,brass);strip.rotation.x=rail.rotation.x;
-  // Axles run toward the shelf so the wheels can roll along it, resting on the floor.
+  // The wheels rest on the floor beneath the parked ladder.
   const wheel=cyl(ladder,x,wheelY,.20,wheelRadius,wheelRadius,.07,black,24);wheel.rotation.x=Math.PI/2;wheel.name='ladder-wheel';
   const hub=cyl(ladder,x,wheelY,.20,.035,.035,.08,brass);hub.rotation.x=Math.PI/2;
   rod(ladder,v(x,wheelY,.20),v(x,-2.23,.19),.022,brass);
