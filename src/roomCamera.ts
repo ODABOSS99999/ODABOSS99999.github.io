@@ -15,9 +15,9 @@ export function getRoomCameraFraming(aspect: number) {
   const width = Math.max(aspect, 0.25);
   const horizontal = 76 * radians;
   const fov = Math.min(100, 2 * Math.atan(Math.tan(horizontal / 2) / width) / radians);
-  // Keep both side-wall features within the first view, including tall phones.
+  // Keep the open shelves and hearth within the first view, including tall phones.
   const halfWidthPerUnit = Math.tan(fov * radians / 2) * width;
-  const z = Math.min(12.75, Math.max(7.50, 1.5 + 7.05 / halfWidthPerUnit));
+  const z = Math.min(12.75, Math.max(6.6, -.9 + 6.45 / halfWidthPerUnit));
   return { fov, z };
 }
 

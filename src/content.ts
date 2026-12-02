@@ -43,6 +43,21 @@ export const owner = {
 export const photos: Photo[] = [];
 // Mercury placements verified live; photo authorship includes direct owner confirmation.
 export const publications: Publication[] = [
+  {
+    title: 'HackUTD sparks ideas, builds futures',
+    publication: 'The UTD Mercury',
+    date: 'November 26, 2026',
+    role: 'Photography · Owen McGowan',
+    url: 'https://utdmercury.com/36105/life-arts/hackutd-sparks-ideas-builds-futures/',
+    images: [{
+      id: 'publication-mercury-hackutd',
+      src: '/publications/mercury-hackutd.webp',
+      width: 1616, height: 1080,
+      alt: 'A hackathon team works together inside ECSW.',
+      cutline: 'Hackathon team sits and works inside ECSW.',
+      credit: 'Owen McGowan',
+    }],
+  },
   {"title": "Ella Boh rocks in Dallas, talks mental health", "publication": "The UTD Mercury", "date": "October 27, 2026", "role": "Photography · Owen McGowan", "url": "https://utdmercury.com/35930/life-arts/ella-boh-rocks-in-dallas-talks-mental-health/", "images": [{"id": "publication-ella-boh-3", "src": "/publications/mercury-ella-boh-3.webp", "width": 2000, "height": 1333, "alt": "Ella Boh performs with a guitarist at the TX Tea Room.", "credit": "Owen McGowan", "cutline": "Ella Boh performs with a guitarist at the TX Tea Room."}, {"id": "publication-ella-boh-1", "src": "/publications/mercury-ella-boh-1.webp", "width": 1333, "height": 2000, "alt": "Ella Boh speaks during an interview at the TX Tea Room.", "credit": "Owen McGowan"}, {"id": "publication-ella-boh-2", "src": "/publications/mercury-ella-boh-2.webp", "width": 2000, "height": 1314, "alt": "Ella Boh sings into a microphone under green stage lighting.", "credit": "Owen McGowan"}]},
   { title: 'Students frustrated over dining hall swipe restrictions', publication: 'The UTD Mercury · Instagram', role: 'Photography · Owen McGowan', url: 'https://www.instagram.com/p/Dd4d-NoiT64/', images: [{"src": "/publications/Dd4d-NoiT64-1.jpg", "width": 1080, "height": 1351, "alt": "Photo of a student swiping their comet card at the dining hall with the text \"NEWS\", “Students frustrated over dining hall swipe restrictions”, and “Story by Jane Burkhardt, Editor-in-Chief.”", "id": "publication-Dd4d-NoiT64-1", "caption": "For years, Comets used their meal swipes to bring friends, classmates and family members into the dining hall. This semester, UTD Dining began enforcing a policy that prevents them from doing so.\n\nOn her first day back at UTD on Aug. 24, speech language and hearing sciences senior Lydia Esparza went to the dining hall with her sister. Her usual routine quickly turned frustrating when she was told she could no longer swipe her sister in, despite having swipes to use. \n\nRead the full article here: https://utdmercury.com/35715/news/students-frustrated-over-dining-hall-swipe-restrictions/\n\n#studentmedia #utdallas #campusnews #themercury #utdallasstudents"}] },
   { title: 'Screw calculus, study the blade', publication: 'The UTD Mercury · Instagram', date: 'September 16, 2026', role: 'Photography · Owen McGowan', url: 'https://www.instagram.com/p/DdW3SIPEbj9/', images: [{"src": "/publications/DdW3SIPEbj9-1.jpg", "width": 1080, "height": 1350, "alt": "Photo of student swordfighting with the text \"Life & Arts\", \"Screw calculus, study the blade\", \"A complete history of the UTD Historical Swordfighting Guild\", and \"Story by Harini Sundar, staff writer\"", "id": "publication-DdW3SIPEbj9-1", "caption": "Students spread out around the courtyard, engrossed in their books, laptops, conversations and classes, but every Wednesday and Friday from 4-6 p.m. in the Sciences Courtyard, the clang of swords echoes through the air in the middle of the grassy field. Plastic practice blades clack against each other, and the metal of the steel glints in the sun. \n\nUTD’s Historical Swordfighting Guild seeks to study concepts and weaponry techniques developed by fencing masters centuries ago, now known as Historical European Martial Arts (HEMA), applying those skills for defense or for intercollegiate competitions. \n\nRead the full story here:\nhttps://utdmercury.com/35577/life-arts/screw-calculus-study-the-blade/\n\n#studentmedia #utdallas #campusnews #themercury #utdallasstudents #news #studentunion"}] },

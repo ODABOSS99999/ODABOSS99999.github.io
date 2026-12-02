@@ -13,13 +13,21 @@ describe('shelf models',()=>{
   const hearthBounds=new T.Box3().setFromObject(fireplace);
   expect(ladderBounds.min.x).toBeGreaterThan(1.2);
   expect(ladderBounds.max.x).toBeLessThan(2.18);
-  expect(ladderBounds.max.z).toBeLessThan(hearthBounds.min.z);
-  expect(hearthBounds.min.x).toBeGreaterThan(5.6);
+  expect(ladderBounds.max.x).toBeLessThan(hearthBounds.min.x);
+  expect(hearthBounds.max.z).toBeLessThan(-3.6);
   for(const wheel of wheels){
    expect(new T.Box3().setFromObject(wheel).min.y).toBeCloseTo(-.02,6);
    const axle=new T.Vector3(0,1,0).applyQuaternion(wheel.getWorldQuaternion(new T.Quaternion()));
    expect(Math.abs(axle.z)).toBeCloseTo(1,6);
   }
+ });
+ it('rests the newspaper stand on its shelf and mounts a photographic slide in the lower display',()=>{
+  const models=setup(),stand=models.get('published')!.getObjectByName('news-stand-foot')!;
+  stand.updateWorldMatrix(true,true);
+  expect(new T.Box3().setFromObject(stand).min.y).toBeCloseTo(2.02);
+  const viewer=models.get('slide-viewer')!;
+  expect(viewer.userData.slideMount).toBeInstanceOf(T.Mesh);
+  expect(new T.Box3().setFromObject(viewer).min.y).toBeCloseTo(.42,2);
  });
  it('mounts square pixelated item frames flush to the wall without easels',()=>{
   const items=setup();
@@ -37,19 +45,27 @@ describe('shelf models',()=>{
    }
   }
  });
- it('gives the butler a subtle idle pose that settles when motion is disabled',()=>{
+ it('cycles through five handheld activities and puts them away for walking and reduced motion',()=>{
   const butler=setup().get('butler')!,head=butler.getObjectByName('butler-idle-head')!;
   const update=butler.userData.updateIdle as (time:number,motion:boolean)=>void;
   const body=butler.getObjectByName('butler-idle-body')!;
   const arm=butler.getObjectByName('butler-wave-arm')!;
   update(1850,true);
-  expect(arm.rotation.x).toBeLessThan(-1.5);
+  const props=butler.getObjectByName('butler-held-props')!;
+  for(const [index,name] of ['newspaper','camera','model-rocket','gameboy','radio'].entries()){
+   update(1850+index*4800,true);
+   expect(props.visible).toBe(true);
+   expect(props.children.filter(child=>child.visible).map(child=>child.name)).toEqual([name]);
+  }
+  butler.userData.updateWalk(600,1,true);
+  expect(props.visible).toBe(false);
   update(4000,true);
   expect(body.position.y).toBeGreaterThan(0);
   expect(head.rotation.y).not.toBe(0);
   expect(head.rotation.x).not.toBe(0);
   update(4000,false);
-  expect(head.rotation.x).toBe(0);
+  expect(props.visible).toBe(false);
+  expect(Math.abs(head.rotation.x)).toBe(0);
   expect(head.rotation.y).toBe(0);
   expect(body.position.y).toBe(0);
   expect(body.rotation.z).toBe(0);

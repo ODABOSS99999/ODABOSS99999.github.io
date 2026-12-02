@@ -60,11 +60,11 @@ export default function SeatedRoom(props:Props){
   }).catch(fail);
   return()=>{cancelled=true;container.removeEventListener('webglcontextlost',contextLost,true);dispose();};
  },[]);
- return <section className="seated-room" data-motion={props.motion?'enabled':'disabled'} aria-label="Hand illustrated room from a reading chair">
+ return <section className="seated-room" data-motion={props.motion?'enabled':'disabled'} aria-label="Interactive portfolio library">
   {welcomeOpen&&<RoomWelcome ready={ready||failed} onClose={dismissWelcome}/>}
   <nav className="room-primary-nav" aria-label="Main navigation">{([{id:'photography',label:'Photography'},{id:'engineering',label:'Projects'},{id:'about',label:'About'},{id:'contact',label:'Contact'}] as const).map(item=><a key={item.id} href={`/${item.id}`} onClick={e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();props.navigate(item.id);}}>{item.label}</a>)}</nav>
   {letterOpen&&<RecommendationLetter onClose={()=>{setLetterOpen(false);requestAnimationFrame(()=>objectsTrigger.current?.focus({preventScroll:true}));}}/>}<InstagramStats open={statsOpen} onClose={()=>setStatsOpen(false)}/><div ref={host} className="seated-canvas"/>
-  {!ready&&!failed&&<p className="room-loading" role="status">Taking a seat…</p>}
+  {!ready&&!failed&&<p className="room-loading" role="status">Opening the library…</p>}
   {failed&&<p className="room-loading" role="status">The illustrated room is unavailable. Use Explore to find a page.</p>}
   {over&&<span className="seated-tooltip" role="status">{actions.find(a=>a.id===over)?.tip||actions.find(a=>a.id===over)?.label||(over==='ladder'?'Start the butler’s shelf tour':'')}</span>}
   <p className="room-instructions" aria-hidden="true"><span>EXPLORE THE PORTFOLIO</span><span>Click a piece to open its collection · drag to look around</span></p>

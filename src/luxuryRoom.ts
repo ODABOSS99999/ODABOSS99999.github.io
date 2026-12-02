@@ -1,10 +1,11 @@
 import * as T from 'three';
+import { bookcase, shelfCorner } from './libraryShelves';
 import { blendLight } from './roomLighting';
 import type { LightingWeights } from './roomLighting';
 
 export type RoomResources={geometries:T.BufferGeometry[];materials:T.Material[]};
 export const ceilingHeight=5.98;
-export const fireplaceWall={x:6.65,z:.12};
+export const fireplaceWall={x:4.53,z:-4.58};
 const corner={x:-6.91,z:-4.91,r:1.55};
 
 function curvedCorner(shape:T.Shape|T.Path,inset:number){
@@ -30,7 +31,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  const {geometries,materials}=resources;
  function mat(color:string,metalness=0,roughness=.65){const m=new T.MeshStandardMaterial({color,metalness,roughness});materials.push(m);return m;}
  const thread=mat('#a9905e',0,.98);
- const gold=mat('#b99a58',.7,.28),ivory=mat('#d8cfb4'),plaster=mat('#bfb79f'),walnut=mat('#39291f'),velvet=mat('#243a32');
+ const gold=mat('#b99a58',.7,.28),ivory=mat('#d8cfb4'),plaster=mat('#bfb79f'),walnut=mat('#39291f');
  function mesh(geo:T.BufferGeometry,m:T.Material,x:number,y:number,z:number,parent:T.Object3D=scene){geometries.push(geo);const o=new T.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o;}
  function box(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material){return mesh(new T.BoxGeometry(w,h,d),m,x,y,z);}
  function ring(x:number,y:number,z:number,r:number,tube:number,m:T.Material,parent:T.Object3D=scene){const o=mesh(new T.TorusGeometry(r,tube,6,64),m,x,y,z,parent);o.rotation.x=Math.PI/2;return o;}
@@ -56,7 +57,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  for(const [drop,width] of [[.25,.15],[.14,.21],[.045,.28]] as const)band(ceilingHeight-drop,0,width,.09,plaster);
  band(ceilingHeight-.295,.135,.035,.021,gold);
  for(const x of [-4.45,-1.65,1.15,3.95])box(x,ceilingHeight-.07,4,.11,.14,17.5,plaster);
- for(const z of [-2.7,.2,3.1,6,8.9,11.8])box(0,ceilingHeight-.07,z,13.5,.14,.11,plaster);
+ for(const z of [-2.7,.2,3.1,6,8.9,11.8])box(0,ceilingHeight-.074,z,13.5,.14,.11,plaster);
  // Build each wall in local coordinates so rails and closed panel frames share
  // the same heights and profile, including where the walls meet at the corners.
  function wainscot(length:number,x:number,z:number,rotation:number,gap?:readonly [number,number]){
@@ -79,42 +80,41 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
    for(const y of [.435,1.555])trim(center,y,.04,width,.025,.05,gold);
   }
  }
- const backStart=corner.x+corner.r, leftStart=corner.z+corner.r;
- const backCenter=(backStart+6.9)/2,leftCenter=(leftStart+12.96)/2;
- wainscot(6.9-backStart,backCenter,-4.84,0,[backStart-backCenter,-2.74-backCenter]);
- wainscot(13.8,0,12.84,Math.PI);
- wainscot(12.96-leftStart,-6.84,leftCenter,Math.PI/2);
- wainscot(17.84,6.84,4.08,-Math.PI/2,[fireplaceWall.z-5.36,fireplaceWall.z-2.8]);
- for(const [y,width,height,m] of [[.145,.13,.29,walnut],[.35,.13,.07,walnut],[1.65,.13,.07,walnut],[1.78,.14,.035,gold]] as const){
-  const arc=new T.Shape();
-  curvedCorner(arc,0);
-  arc.absarc(corner.x+corner.r,corner.z+corner.r,corner.r-width,Math.PI*1.5,Math.PI,true);
-  arc.closePath();
-  const geometry=new T.ExtrudeGeometry(arc,{depth:height,bevelEnabled:false,curveSegments:24});
-  geometry.rotateX(Math.PI/2);
-  mesh(geometry,m,0,y+height/2,0);
+ // Start exposed trim at the end of each bookcase. This avoids intersecting
+ // the bend, whose backing and shelf edges already finish the curved wall.
+ const leftStart=corner.z+corner.r+2.62,backStart=bookcase.endX;
+ const backCenter=(backStart+6.84)/2,leftCenter=(leftStart+12.84)/2;
+ wainscot(6.84-backStart,backCenter,-4.84,0,[fireplaceWall.x-1.28-backCenter,fireplaceWall.x+1.28-backCenter]);
+ wainscot(13.68,0,12.84,Math.PI);
+ wainscot(12.84-leftStart,-6.84,leftCenter,Math.PI/2);
+ wainscot(17.68,6.84,4,-Math.PI/2);
+ // Solid corner stiles cap the rail joints on the three square corners.
+ for(const [x,z] of [[6.84,-4.84],[6.84,12.84],[-6.84,12.84]]){
+  box(x,.89,z,.17,1.8,.17,walnut);
  }
- const windowStart=scene.children.length;
- // Minecraft-inspired night sky, built from crisp square geometry.
+ // The glazing fits between the window-bay posts, sill and crown.
+ const left=shelfCorner.x+2.62+.11,right=bookcase.endX-.22;
+ const center=(left+right)/2,width=right-left,bottom=2.94,top=5.20,height=top-bottom;
  const sky=new T.MeshBasicMaterial({color:'#101a39'});materials.push(sky);
- box(4.3,4.12,-4.71,3.45,2.16,.1,walnut);box(4.3,4.12,-4.64,3.2,1.94,.035,sky);
+ box(center,(top+bottom)/2,-4.71,width,height,.1,walnut);
+ box(center,(top+bottom)/2,-4.64,width-.13,height-.13,.035,sky);
  const pixelMaterial=(color:string)=>{const m=new T.MeshBasicMaterial({color});materials.push(m);return m;};
  const moonPalette=['#eeeee5','#d7d9d1','#b5bbb6','#959f9c'].map(pixelMaterial);
  const moonPixels=['11111111','10000001','10022001','10233001','10022001','12000111','12200121','11111111'];
- const pixel=.065;
+ const pixel=.068;
  moonPixels.forEach((row,y)=>[...row].forEach((shade,x)=>{
-  box(5.04+(x-3.5)*pixel,4.63+(3.5-y)*pixel,-4.58,pixel,pixel,.012,moonPalette[Number(shade)]);
+  box(center+width*.24+(x-3.5)*pixel,4.62+(3.5-y)*pixel,-4.58,pixel,pixel,.012,moonPalette[Number(shade)]);
  }));
+ const landscapeX=(x:number)=>center+(x-4.3)/3.2*(width-.15);
  const star=pixelMaterial('#c9d6e5');
- for(const [x,y,size] of [[2.89,4.9,.022],[3.17,4.55,.03],[3.48,4.99,.025],[3.76,4.69,.018],[4.04,4.88,.025],[4.49,4.96,.018],[4.62,4.47,.024],[5.51,4.95,.024],[5.75,4.49,.02],[3.56,4.27,.022],[4.41,4.29,.018]])box(x,y,-4.61,size,size,.008,star);
+ for(const [x,y,size] of [[2.89,4.9,.022],[3.17,4.55,.03],[3.48,4.99,.025],[3.76,4.69,.018],[4.04,4.88,.025],[4.49,4.96,.018],[4.62,4.47,.024],[5.51,4.95,.024],[5.75,4.49,.02],[3.56,4.27,.022],[4.41,4.29,.018]])box(landscapeX(x),y,-4.61,size,size,.008,star);
  const cloud=pixelMaterial('#29364e');
- for(const [x,y,w,h] of [[3.28,4.09,.78,.11],[3.51,4.2,.44,.11],[5.38,3.94,.92,.1],[5.62,4.04,.44,.1]])box(x,y,-4.6,w,h,.012,cloud);
+ for(const [x,y,w,h] of [[3.28,4.09,.78,.11],[3.51,4.2,.44,.11],[5.38,3.94,.92,.1],[5.62,4.04,.44,.1]])box(landscapeX(x),y,-4.6,w,h,.012,cloud);
  const hills=pixelMaterial('#142b2c');
- for(const [x,height] of [[2.9,.22],[3.3,.34],[3.7,.28],[4.1,.4],[4.5,.3],[4.9,.22],[5.3,.35],[5.7,.26]])box(x,3.15+height/2,-4.57,.4,height,.02,hills);
- for(const x of [2.7,4.3,5.9])box(x,4.12,-4.51,.065,2,.07,gold);box(4.3,4.12,-4.5,3.2,.065,.07,gold);
- box(4.3,5.32,-4.35,3.8,.065,.08,gold);
- const drapes=[new T.Group(),new T.Group()];drapes.forEach((g,i)=>{scene.add(g);g.position.set(i?6.04:2.56,4.02,-4.34);for(let j=0;j<8;j++){const fold=mesh(new T.CylinderGeometry(.075,.09,2.48,8),velvet,(i?-1:1)*j*.075,0,Math.sin(j)*.035,g);fold.scale.z=.7;}});
- for(const part of scene.children.slice(windowStart))part.position.x-=4.60;
+ const paneWidth=width-.15;
+ for(const [i,h] of [.22,.34,.28,.4,.3,.22,.35,.26].entries())box(center-paneWidth/2+(i+.5)*paneWidth/8,bottom+.065+h/2,-4.57,paneWidth/8,h,.02,hills);
+ for(const x of [left+.037,center,right-.037])box(x,(bottom+top)/2,-4.51,.065,height,.07,gold);
+ box(center,(bottom+top)/2,-4.46,width,.05,.045,gold);
  const daySky=new T.Color('#1b2c50'),nightSky=new T.Color('#080d20');
  // Ornamental rug border and central woven medallion.
  for(const x of [-3.15,3.15])box(x,.035,4,.04,.006,10.3,thread);
@@ -142,7 +142,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  }
  const pendant=mesh(new T.OctahedronGeometry(.16),crystal,0,4.28,0,chandelier);pendant.scale.y=1.8;
  const light=new T.PointLight('#ffdb9a',14,15,2);light.position.copy(chandelier.position);light.position.y=5.02;scene.add(light);
- return {update:(weights:LightingWeights)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);drapes.forEach(g=>{g.scale.x=1+weights.darkroom*2.05;});light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);}};
+ return {update:(weights:LightingWeights)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);}};
 }
 
 export function createTurntable(scene:T.Scene,resources:RoomResources){

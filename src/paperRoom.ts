@@ -21,7 +21,7 @@ type State={motion:boolean;playing:boolean;lighting:string;covered?:boolean};
 const svg=(body:string,w=320,h=240)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:string|null)=>void,activate:(id:string)=>void,sound:(effect:RoomSound)=>void=()=>{}){
  const renderer=new T.WebGLRenderer({antialias:true});renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor('#252d28');host.appendChild(renderer.domElement);
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.position.set(.38,1.65,0);camera.rotation.order='YXZ';camera.rotation.x=roomRestPitch;
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.position.set(0,1.65,0);camera.rotation.order='YXZ';camera.rotation.x=roomRestPitch;
  const textures:T.Texture[]=[],materials:T.Material[]=[],geometries:T.BufferGeometry[]=[],paperTints:T.MeshBasicMaterial[]=[];
  let disposed=false,needsRender=true,needsPick=true,needsHighlight=true,sceneChanged=true;
  const refreshScene=()=>{needsRender=needsPick=needsHighlight=sceneChanged=true;};
@@ -32,7 +32,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  function box(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material,parent:T.Object3D=scene){const geo=new T.BoxGeometry(w,h,d);geometries.push(geo);const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh;}
  const items=new Map<string,T.Group>();
  function card(id:string,markup:string,x:number,y:number,z:number,w:number,h:number){const g=new T.Group();g.position.set(x,y,z);g.userData.id=id;g.userData.paper=true;const m=new T.MeshBasicMaterial({map:texture(markup),transparent:true,side:T.DoubleSide,depthWrite:false});materials.push(m);paperTints.push(m);const geo=new T.PlaneGeometry(w,h);geometries.push(geo);const mesh=new T.Mesh(geo,m);g.add(mesh);scene.add(g);items.set(id,g);return g;}
- // Full room, seen at seated eye height; no orbiting dollhouse camera.
+ // Full room, seen at eye height.
  box(0,-.12,0,14,.2,28,wood);
  for(const z of [-5,13])box(0,ceilingHeight/2,z,14,ceilingHeight,.18,wall);
  for(const x of [-7,7])box(x,ceilingHeight/2,4,.18,ceilingHeight,18,wall);
@@ -55,7 +55,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const fireplace=createFireplace(scene,{geometries,materials});
  const luxury=addLuxuryDetails(scene,{geometries,materials});
  // The recommendation frame fits the recessed panel above the fireplace.
- const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(fireplaceWall.x-.375,3.83,fireplaceWall.z);letter.rotation.y=-Math.PI/2;letter.scale.setScalar(.81);scene.add(letter);
+ const letter=new T.Group();letter.name='Framed recommendation letter';letter.position.set(fireplaceWall.x,3.83,fireplaceWall.z+.41);letter.scale.setScalar(.81);scene.add(letter);
  const letterCanvas=document.createElement('canvas');letterCanvas.width=900;letterCanvas.height=1200;
  const pen=letterCanvas.getContext('2d')!;
  pen.fillStyle='#eee5cf';pen.fillRect(0,0,900,1200);
@@ -107,23 +107,23 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   const diffuser=box(lip.x,lip.y-.032,lip.z,.65,.015,.08,shelfDiffuser);
   diffuser.rotation.y=shelfBays[bay].yaw;
   const light=new T.SpotLight('#ffdcab',0,2.35,.83,.9,2);
-  light.position.copy(shelfPoint(bay,0,y-.049,.055));
+  light.position.copy(shelfPoint(bay,0,y-.06,.15));
   light.target.position.copy(shelfPoint(bay,0,y-1.25,-.39));
   displayLights.push(light);
   scene.add(light,light.target);
  }
- box(fireplaceWall.x-.455,4.95,fireplaceWall.z,.23,.06,.86,brassTrim);
- box(fireplaceWall.x-.48,4.913,fireplaceWall.z,.14,.018,.75,shelfDiffuser);
+ box(fireplaceWall.x,4.95,fireplaceWall.z+.455,.86,.06,.23,brassTrim);
+ box(fireplaceWall.x,4.913,fireplaceWall.z+.48,.75,.018,.14,shelfDiffuser);
  const pictureLight=new T.SpotLight('#ffdcab',0,2.35,.71,.88,2);
- pictureLight.position.set(fireplaceWall.x-.57,4.895,fireplaceWall.z);
- pictureLight.target.position.set(fireplaceWall.x-.36,3.82,fireplaceWall.z);
+ pictureLight.position.set(fireplaceWall.x,4.895,fireplaceWall.z+.76);
+ pictureLight.target.position.set(fireplaceWall.x,3.82,fireplaceWall.z+.46);
  scene.add(pictureLight,pictureLight.target);
  const modeled=createRoomObjects(scene,{geometries,materials,textures});
  function placeItem(item:T.Group,bay:number,across:number,forward:number){
   item.position.copy(shelfPoint(bay,across,item.position.y,forward));
   item.rotation.y+=shelfBays[bay].yaw;
  }
- for(const [id,bay,forward] of [['photography',0,-.11],['published',0,-.06],['about',1,-.23],['engineering',1,-.10],['favorites',2,-.25]] as const)
+ for(const [id,bay,forward] of [['photography',0,-.11],['published',0,-.10],['slide-viewer',1,-.12],['about',1,-.23],['engineering',1,-.10],['favorites',2,-.25]] as const)
   placeItem(modeled.get(id)!,bay,0,forward);
  modeled.get('engineering')!.scale.setScalar(.87);
  modeled.forEach((group,id)=>items.set(id,group));
@@ -182,11 +182,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  window.addEventListener(followerRatingsPreferenceEvent,refreshRatingPreference);
  const updateBoard=async()=>{try{const stats=await loadStats();if(!disposed)renderBoard(stats);}catch{/* Keep the dated graphs visible when the live source is unavailable. */}};
  const refreshBoard=()=>{if(!document.hidden)void updateBoard();};window.addEventListener('focus',refreshBoard);document.addEventListener('visibilitychange',refreshBoard);queueMicrotask(refreshBoard);const statsTimer=setInterval(refreshBoard,60000);
- // Record sleeves occupy the lower bays; art is shown only from verified sources.
+ // Record sleeves share the lower straight bay with verified album artwork.
  const records=new T.Group(),recordBays:T.Group[]=[];records.userData.id='music';records.userData.highlightObjects=recordBays;scene.add(records);items.set('music',records);
  const recordFaces:{face:T.Mesh;fallback:T.Group;material:T.MeshLambertMaterial;source?:string;version:number}[]=[];
- for(let bay=0;bay<2;bay++){
-  const recordBay=new T.Group();placeItem(recordBay,bay+1,0,.15);records.add(recordBay);recordBays.push(recordBay);
+ {
+  const recordBay=new T.Group();placeItem(recordBay,2,0,.15);records.add(recordBay);recordBays.push(recordBay);
   for(let j=0;j<9;j++){const sleeve=box(-.88+j*.085,.96,-.40,.055,1.04,.68,[ink,rug,paper][j%3],recordBay);sleeve.rotation.z=-.08;}
   const front=box(.35,1,-.19,1.03,1.03,.055,edge,recordBay);
   const faceMaterial=new T.MeshLambertMaterial({color:'#ffffff'});materials.push(faceMaterial);
@@ -239,35 +239,27 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),0,1.2,0,1.2,.8);
  placeItem(notes,0,0,.17);
  notes.visible=false;
- // Visible knees, shoes and chair arms make this a seated first-person view.
- const seated=new T.Group();scene.add(seated);
- const trousers=material('#41484a'),shoes=material('#302a23'),chairFabric=material('#41574a');
- function roundedPart(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material){const geo=new T.SphereGeometry(1,20,14);geometries.push(geo);const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.scale.set(w/2,h/2,d/2);seated.add(mesh);return mesh;}
- for(const side of [-1,1]){
-  // Rounded knees lead into sloping shins and separate leather shoes.
-  roundedPart(side*.29,.71,-.72,.35,.32,1.8,trousers);
-  roundedPart(side*.29,.73,-1.48,.34,.34,.46,trousers);
-  const shin=roundedPart(side*.29,.48,-1.99,.27,.29,1.04,trousers);shin.rotation.x=-.43;
-  const shoe=roundedPart(side*.3,.15,-2.62,.32,.24,.65,shoes);shoe.rotation.y=side*-.1;
-  roundedPart(side*.3,.058,-2.65,.33,.065,.66,wood);
-  // The upholstered arms frame the body at the edges of the view.
-  roundedPart(side*.93,.9,-1.48,.25,.23,1.05,chairFabric);
-  box(side*.93,.48,-1.72,.09,.77,.09,wood,seated);
+ const railZ=bookcase.ladderZ-.23,railY=4.91;
+ const trackGeometry=new T.CylinderGeometry(.042,.042,bookcase.railEnd-bookcase.railStart,20);
+ geometries.push(trackGeometry);
+ const track=new T.Mesh(trackGeometry,brassTrim);track.rotation.z=Math.PI/2;
+ track.position.set((bookcase.railEnd+bookcase.railStart)/2,railY,railZ);scene.add(track);
+ for(const x of [bookcase.railStart,-2.8,bookcase.railEnd]){
+  box(x,5.22,-4.18,.15,.19,.07,brassTrim);
+  box(x,5.07,-4.18,.075,.34,.075,brassTrim);
+  box(x,railY,(railZ-4.18)/2,.075,.07,railZ+4.18,brassTrim);
  }
- // Anchor the short ladder rail at the end of the continuous window bay.
- const railZ=bookcase.ladderZ-.23;
- box(bookcase.ladderX,4.91,railZ,.88,.06,.065,brassTrim);
- for(const x of [bookcase.ladderX-.37,bookcase.ladderX+.37])box(x,4.91,(railZ-4.24)/2,.073,.095,railZ+4.24,brassTrim);
  let pickup:number|null=null;
 
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.round(1024*h/w);const context=canvas.getContext('2d')!;context.fillStyle='#30251f';context.fillRect(0,0,canvas.width,canvas.height);
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);
-  const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});materials.push(m);const geometry=new T.PlaneGeometry(w,h);geometries.push(geometry);const photo=new T.Mesh(geometry,m);photo.position.set(0,0,.097);const mounts=items.get(id)?.userData.photoMounts as T.Group[]|undefined;const mount=mounts?.[id==='favorites'&&x>0?1:0];if(mount)photo.scale.setScalar(mount.userData.photoScale??1);(mount??items.get(id))?.add(photo);
+  const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});materials.push(m);const geometry=new T.PlaneGeometry(w,h);geometries.push(geometry);const photo=new T.Mesh(geometry,m);photo.position.set(0,0,.097);const mounts=items.get(id)?.userData.photoMounts as T.Group[]|undefined;const mount=id==='slide-viewer'?items.get(id)?.userData.slideMount:mounts?.[id==='favorites'&&x>0?1:0];if(id==='slide-viewer')photo.position.z=.009;if(mount)photo.scale.setScalar(mount.userData.photoScale??1);(mount??items.get(id))?.add(photo);
   refreshScene();
   const image=new Image();image.onload=()=>{if(disposed)return;const scale=Math.max(canvas.width/image.width,canvas.height/image.height),iw=image.width*scale,ih=image.height*scale;context.drawImage(image,(canvas.width-iw)/2,(canvas.height-ih)/2,iw,ih);tex.needsUpdate=true;needsRender=true;};image.src=src;
  }
  loadInstagramSnapshot().then(snapshot=>{if(disposed)return;const source=(id:string)=>snapshot.posts.find(p=>p.id===id)?.image.src;const first=source('18151133245558753'),second=source('18117687656072162');if(first)photoInFrame('favorites',first,-.386,-.006,.601,.7,Math.PI/45);if(second)photoInFrame('favorites',second,.4,-.177,.538,.49,-Math.PI/45);}).catch(()=>{});
+ photoInFrame('slide-viewer','/instagram/media/17887790223622703.webp',0,0,.46,.34,0);
  photoInFrame('about','/instagram/profile.jpg',0,-.05,.93,.93,-Math.PI/45);
  const ambient=new T.HemisphereLight('#eee3c8','#3b2920',2.4);scene.add(ambient);const sun=new T.DirectionalLight('#ffe0ad',1.4);sun.position.set(-4,7,5);scene.add(sun);
  const bulb=modeled.get('lamp')?.userData.bulb as T.MeshStandardMaterial|undefined;
@@ -279,16 +271,21 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const ambientColors=palette('#eee3c8','#eee3c8','#ff3730'),sunColors=palette('#ffe0ad','#ffe0ad','#ff241c'),paperColors=palette('#ffffff','#ffe8c5','#e56e63'),backgroundColors=palette('#889381','#394238','#292329');
  const paperColor=new T.Color(),backgroundColor=new T.Color();
  const blendColor=(out:T.Color,colors:readonly T.Color[],weights:LightingWeights)=>out.setRGB(blendLight(weights,colors[0].r,colors[1].r,colors[2].r),blendLight(weights,colors[0].g,colors[1].g,colors[2].g),blendLight(weights,colors[0].b,colors[1].b,colors[2].b));
- const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','recommendations','butler','contact','receiver','lamp','ladder']);
+ const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','slide-viewer','recommendations','butler','contact','receiver','lamp','ladder']);
  const butler=modeled.get('butler')!;
  const waypoint=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
  const floor=butler.position.y;
- const approach=1.98,aisle=-1.12,climbFace=Math.PI,ladderX=bookcase.ladderX,ladderZ=bookcase.ladderZ+.29;
+ const approach=2.31,aisle=-1.12,climbFace=Math.PI,ladderX=bookcase.ladderX,ladderZ=bookcase.ladderZ+.26;
  const tour=createButlerTour(butler,[
-  {point:waypoint(approach,floor,-3.62),face:Math.PI/2},
-  {point:waypoint(ladderX,floor,ladderZ),face:climbFace},
-  {point:waypoint(ladderX,floor+2.24,ladderZ-.15),face:climbFace,climb:true,pause:480},
-  {point:waypoint(ladderX,floor,ladderZ),face:climbFace,climb:true},
+  {point:waypoint(-.36,floor,-3.95),face:Math.PI/2},
+  {point:waypoint(ladderX+.59,floor,-3.95),face:Math.PI/2},
+  {point:waypoint(ladderX+.49,floor,ladderZ-.17),face:-Math.PI/2},
+  {point:waypoint(bookcase.exhibitX+.49,floor,ladderZ-.17),face:-Math.PI/2,slideTo:bookcase.exhibitX},
+  {point:waypoint(bookcase.exhibitX,floor,ladderZ),face:climbFace},
+  {point:waypoint(bookcase.exhibitX,floor+2.24,ladderZ-.17),face:climbFace,climb:true,pause:800,exhibit:shelfPoint(2,0,4.22,-.20)},
+  {point:waypoint(bookcase.exhibitX,floor,ladderZ),face:climbFace,climb:true},
+  {point:waypoint(bookcase.exhibitX+.49,floor,ladderZ-.17),face:-Math.PI/2},
+  {point:waypoint(ladderX+.49,floor,ladderZ-.17),face:-Math.PI/2,slideTo:ladderX},
   {point:waypoint(approach,floor,aisle),face:-Math.PI/2},
   {point:waypoint(-2.48,floor,aisle),face:-Math.PI/2},
   ...([
@@ -303,10 +300,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   })),
   {point:waypoint(-2.30,floor,aisle),face:Math.PI/2},
   {point:waypoint(approach,floor,aisle),face:Math.PI},
-  {point:waypoint(approach,floor,-3.64),face:-Math.PI/2},
- ],butler.userData.updateWalk);
+  {point:waypoint(ladderX+.59,floor,-3.95),face:-Math.PI/2},
+  {point:waypoint(-.36,floor,-3.95),face:0},
+ ],butler.userData.updateWalk,modeled.get('ladder'));
  const interactiveItems=new Map([...items].filter(([id])=>contentTargets.has(id)));
- const aliases=(id:string)=>id==='butler'||id==='receiver'?'contact':id==='shelf-books'?'music':id;
+ const aliases=(id:string)=>id==='butler'||id==='receiver'?'contact':id==='shelf-books'?'music':id==='slide-viewer'?'photography':id;
  scene.updateMatrixWorld(true);
  let lastPointer:{clientX:number;clientY:number}|null=null;
  const variants=new WeakMap<T.Material,T.Material>();
@@ -397,10 +395,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   renderer.setDrawingBufferSize(w,h,ratio);
   camera.aspect=aspect;
   const framing=getRoomCameraFraming(aspect);
-  camera.fov=framing.fov;camera.position.z=framing.z;seated.position.set(camera.position.x,.12,framing.z);camera.updateProjectionMatrix();
+  camera.fov=framing.fov;camera.position.z=framing.z;camera.updateProjectionMatrix();
   refreshScene();
  };
  const observer=new ResizeObserver(resize);observer.observe(host);resize();
+ let idleTime=0;
  let previousState:State|undefined,wasMoving=false;
  renderer.setAnimationLoop(time=>{
   if(disposed)return;
@@ -433,18 +432,21 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   fireplace.update(motionTime,motion);
   turntable.update(motionTime,s.playing,motion);
   modeled.get('engineering')?.userData.updateScreen?.(motionTime,motion);
-  butler.userData.updateIdle(motionTime,motion);
   const tourState=tour.update(motionTime,motion,pickup===null);
+  if(tourState==='idle'){
+   if(motion&&pickup===null)idleTime+=elapsed*1000;
+   butler.userData.updateIdle(idleTime,motion&&pickup===null);
+  }
   if(host.dataset.butlerTour!==tourState)host.dataset.butlerTour=tourState;
   notes.visible=s.playing;notes.position.y=1.2+(motion?(t%2)*.15:0);
   if(pickup!==null&&!motion){pickup=null;activate('contact');}
   else if(pickup!==null){const p=Math.min((motionTime-pickup)/650,1);receiver.position.y+=p*.4;receiver.rotation.z=p*.28;if(p===1){pickup=null;activate('contact');}}
   else if(motion&&active==='butler')receiver.rotation.z=Math.sin(t*22)*.025;
   const light=lighting.update(s.lighting,motionTime,motion);blendColor(ambient.color,ambientColors,light);blendColor(sun.color,sunColors,light);ambient.intensity=blendLight(light,2.8,1.8,.7);sun.intensity=blendLight(light,1.6,1,.3);
-  const displayIntensity=blendLight(light,.08,1.7,0);
+  const displayIntensity=blendLight(light,2.4,4.6,0);
   displayLights.forEach(lamp=>{lamp.intensity=displayIntensity;});
-  pictureLight.intensity=displayIntensity*.28;
-  shelfDiffuser.emissiveIntensity=blendLight(light,.09,.65,0);
+  pictureLight.intensity=displayIntensity*.65;
+  shelfDiffuser.emissiveIntensity=blendLight(light,.46,1.15,0);
   // Tint only the illustrated cards; actual photographs retain their source colors.
   blendColor(paperColor,paperColors,light);paperTints.forEach(material=>material.color.copy(paperColor));renderer.setClearColor(blendColor(backgroundColor,backgroundColors,light));luxury.update(light);lampLight.intensity=blendLight(light,.4,4.2,0);if(bulb)bulb.emissiveIntensity=blendLight(light,.4,1.5,0);renderer.render(scene,camera);
  });

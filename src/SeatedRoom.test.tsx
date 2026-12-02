@@ -73,7 +73,7 @@ it('recovers from context loss after initialization and cleans up once', async (
   act(() => canvas.dispatchEvent(contextLoss));
   expect(contextLoss.defaultPrevented).toBe(true);
   expect(screen.getByText('The illustrated room is unavailable. Use Explore to find a page.')).toBeTruthy();
-  expect(screen.queryByText('Taking a seat…')).toBeNull();
+  expect(screen.queryByText('Opening the library…')).toBeNull();
   expect(container.querySelector('.seated-tooltip')).toBeNull();
   expect(container.querySelector('#seated-objects')?.classList.contains('visually-hidden-controls')).toBe(false);
   expect(screen.getByRole('button', { name: 'Look left' }).hasAttribute('disabled')).toBe(true);

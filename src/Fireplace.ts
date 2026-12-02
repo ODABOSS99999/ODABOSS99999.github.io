@@ -3,7 +3,7 @@ import { ceilingHeight, fireplaceWall } from './luxuryRoom';
 import type { RoomResources } from './luxuryRoom';
 
 export function createFireplace(scene:T.Scene,{geometries,materials}:RoomResources){
- const body=new T.Group();body.position.set(fireplaceWall.x,0,fireplaceWall.z);body.rotation.y=-Math.PI/2;body.userData.id='fireplace';scene.add(body);
+ const body=new T.Group();body.position.set(fireplaceWall.x,0,fireplaceWall.z);body.userData.id='fireplace';scene.add(body);
  const mat=(color:string)=>{const m=new T.MeshStandardMaterial({color,roughness:.9});materials.push(m);return m;};
  const stone=mat('#b4a58c'),trim=mat('#d2c4a7'),soot=mat('#171411'),iron=mat('#302923'),log=mat('#493021');
  const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>{const g=new T.BoxGeometry(w,h,d);geometries.push(g);const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);body.add(mesh);return mesh;};
