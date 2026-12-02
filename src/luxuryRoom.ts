@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { bookcase, shelfCorner } from './libraryShelves';
+import { lakePaintingMaterial } from './lakePainting';
 import { blendLight } from './roomLighting';
 import type { LightingWeights } from './roomLighting';
 
@@ -113,8 +114,18 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  const hills=pixelMaterial('#142b2c');
  const paneWidth=width-.15;
  for(const [i,h] of [.22,.34,.28,.4,.3,.22,.35,.26].entries())box(center-paneWidth/2+(i+.5)*paneWidth/8,bottom+.065+h/2,-4.57,paneWidth/8,h,.02,hills);
- for(const x of [left+.037,center,right-.037])box(x,(bottom+top)/2,-4.51,.065,height,.07,gold);
- box(center,(bottom+top)/2,-4.46,width,.05,.045,gold);
+ // Hang the landscape above the right wall's chair rail, facing into the room.
+ const painting=new T.Group();
+ painting.name='Spruce lake pixel painting';
+ painting.position.set(6.90,3.24,-2.98);
+ painting.rotation.y=-Math.PI/2;
+ scene.add(painting);
+ mesh(new T.BoxGeometry(3.02,1.94,.09),walnut,0,0,.045,painting);
+ const frameLip=mat('#a37850',0,.7);
+ mesh(new T.BoxGeometry(2.87,1.79,.035),frameLip,0,0,.103,painting);
+ const paintedCanvas=lakePaintingMaterial();
+ materials.push(paintedCanvas);
+ mesh(new T.PlaneGeometry(2.80,1.75),paintedCanvas,0,0,.122,painting);
  const daySky=new T.Color('#1b2c50'),nightSky=new T.Color('#080d20');
  // Ornamental rug border and central woven medallion.
  for(const x of [-3.15,3.15])box(x,.035,4,.04,.006,10.3,thread);

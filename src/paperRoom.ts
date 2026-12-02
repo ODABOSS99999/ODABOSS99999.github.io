@@ -1,3 +1,4 @@
+import { createShelfRoutine, type Rig } from './butlerShelfRoutine';
 import { recommendations } from './recommendations';
 import {followerRatingsPreferenceEvent} from './instagramLedger';
 import { musicAlbums, subscribeMusicAlbums, fetchMusicFeed, publishMusicAlbums } from './musicData';
@@ -126,6 +127,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  for(const [id,bay,forward] of [['photography',0,-.11],['published',0,-.10],['slide-viewer',1,-.12],['about',1,-.23],['engineering',1,-.10],['favorites',2,-.25]] as const)
   placeItem(modeled.get(id)!,bay,0,forward);
  modeled.get('engineering')!.scale.setScalar(.87);
+ const radio=modeled.get('idle-radio')!;radio.position.y=2.02;placeItem(radio,2,1.01,-.16);
  modeled.forEach((group,id)=>items.set(id,group));
  const receiver=modeled.get('receiver')!;
  const receiverRestY=receiver.position.y;
@@ -273,6 +275,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const blendColor=(out:T.Color,colors:readonly T.Color[],weights:LightingWeights)=>out.setRGB(blendLight(weights,colors[0].r,colors[1].r,colors[2].r),blendLight(weights,colors[0].g,colors[1].g,colors[2].g),blendLight(weights,colors[0].b,colors[1].b,colors[2].b));
  const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','slide-viewer','recommendations','butler','contact','receiver','lamp','ladder']);
  const butler=modeled.get('butler')!;
+ const routine=createShelfRoutine(butler,butler.userData as Rig,name=>{
+  const bay=name==='radio'?2:name==='gameboy'||name==='model-rocket'?1:0;
+  const yaw=shelfBays[bay].yaw;
+  return new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+ });
  const waypoint=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
  const floor=butler.position.y;
  const approach=2.31,aisle=-1.12,climbFace=Math.PI,ladderX=bookcase.ladderX,ladderZ=bookcase.ladderZ+.26;
@@ -355,7 +362,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  };
  function action(raw:string){
   const id=aliases(raw),motion=roomMotionEnabled(state().motion,reduced.matches,!document.hidden);
-  if(id==='ladder'){if(motion)tour.start(motionTime);return;}
+  if(id==='ladder'){if(motion){routine.reset();tour.start(motionTime);}return;}
   if(id==='contact'){if(pickup!==null)return;sound('ring');sound('pickup');if(motion){pickup=motionTime;return;}}activate(id);
  }
  const press=(e:PointerEvent)=>{
@@ -399,7 +406,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   refreshScene();
  };
  const observer=new ResizeObserver(resize);observer.observe(host);resize();
- let idleTime=0;
+
  let previousState:State|undefined,wasMoving=false;
  renderer.setAnimationLoop(time=>{
   if(disposed)return;
@@ -432,10 +439,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   fireplace.update(motionTime,motion);
   turntable.update(motionTime,s.playing,motion);
   modeled.get('engineering')?.userData.updateScreen?.(motionTime,motion);
-  const tourState=tour.update(motionTime,motion,pickup===null);
+  const tourState=tour.update(motionTime,motion,pickup===null&&!routine.busy);
   if(tourState==='idle'){
-   if(motion&&pickup===null)idleTime+=elapsed*1000;
-   butler.userData.updateIdle(idleTime,motion&&pickup===null);
+   if(motion&&pickup===null)routine.update(motionTime);
+   else {routine.reset();butler.userData.updateIdle(0,false);}
+
   }
   if(host.dataset.butlerTour!==tourState)host.dataset.butlerTour=tourState;
   notes.visible=s.playing;notes.position.y=1.2+(motion?(t%2)*.15:0);

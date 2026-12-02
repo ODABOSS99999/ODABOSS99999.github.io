@@ -99,7 +99,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  box(camera,0,.75,-.02,2.12,.055,.53,displayWood);
  for(const x of [-.97,.97])box(camera,x,.36,-.21,.045,.72,.07,brass);
  const digicam=new T.Group();digicam.name='compact-digicam';camera.add(digicam);
- digicam.position.set(-.48,.96,.03);digicam.rotation.y=.12;
+ digicam.scale.setScalar(.84);digicam.position.set(.96,-1.6+(.175+.015)*.84,-.04);digicam.rotation.y=.12;
  rounded(digicam,0,0,0,.69,.35,.19,silver,.035);
  rounded(digicam,.265,0,.045,.11,.32,.14,graphite,.025);
  box(digicam,-.22,.105,.103,.16,.065,.016,ivory);
@@ -131,12 +131,14 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  // A printed front page: clean column gutters and a quiet center fold.
  const news=group('published',-5.02,2.02,-3.98);
  // A sloping reading stand supports the paper along its spine and bottom edge.
- const stand=box(news,0,.045,-.17,1.61,.09,.46,walnut);stand.name='news-stand-foot';
- for(const x of [-.56,.56])rod(news,v(x,.08,-.34),v(x,.73,-.22),.036,brass);
- const folio=new T.Group();folio.rotation.x=-.20;folio.position.set(0,.105,.015);news.add(folio);
+ const easel=new T.Group();easel.position.x=-.17;news.add(easel);
+ const stand=box(easel,0,.045,-.17,1.61,.09,.46,walnut);stand.name='news-stand-foot';
+ for(const x of [-.56,.56])rod(easel,v(x,.08,-.34),v(x,.73,-.22),.036,brass);
+ const folio=new T.Group();folio.rotation.x=-.20;folio.position.set(0,.105,.015);easel.add(folio);
  box(folio,0,.57,-.054,1.59,1.16,.066,walnut);
  box(folio,0,.013,.015,1.61,.036,.13,brass);
- for(let page=3;page>=0;page--)box(folio,page*.007,.597-page*.005,-page*.009,1.53,1.12,.012,page%2?ivory:paper);
+ const newspaper=new T.Group();newspaper.name='newspaper';folio.add(newspaper);
+ for(let page=3;page>=0;page--)box(newspaper,page*.007,.597-page*.005,-page*.009,1.53,1.12,.012,page%2?ivory:paper);
  const newsCanvas=document.createElement('canvas');newsCanvas.width=1536;newsCanvas.height=1120;
  const print=newsCanvas.getContext('2d');
  // Keep the paper model usable when canvas drawing is unavailable.
@@ -166,7 +168,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const fold=print.createLinearGradient(748,0,788,0);fold.addColorStop(0,'rgba(80,65,40,0)');fold.addColorStop(.48,'rgba(80,65,40,.06)');fold.addColorStop(.52,'rgba(255,255,255,.15)');fold.addColorStop(1,'rgba(80,65,40,0)');print.fillStyle=fold;print.fillRect(748,0,40,1120);
  const newsTexture=new T.CanvasTexture(newsCanvas);newsTexture.colorSpace=T.SRGBColorSpace;newsTexture.anisotropy=8;resources.textures.push(newsTexture);
  const newsPrint=new T.MeshStandardMaterial({map:newsTexture,roughness:1});resources.materials.push(newsPrint);
- mesh(folio,new T.PlaneGeometry(1.53,1.12),newsPrint,0,.597,.009);
+ mesh(newspaper,new T.PlaneGeometry(1.53,1.12),newsPrint,0,.597,.009);
  }
  // An archival slide viewer with a mounted transparency and stacked slide trays.
  const viewer=group('slide-viewer',0,.42,0);
@@ -182,7 +184,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   const tray=rounded(viewer,.56,.033+.061*i,-.20,.30,.044,.35,i===1?ivory:green,.012);
   tray.rotation.y=.045*i;
  }
- const engineering=group('engineering',-2.6,2.61,-3.98),rocket=new T.Group();engineering.add(rocket);rocket.position.set(-.5,-.03,0);
+ const engineering=group('engineering',-2.6,2.61,-3.98),rocket=new T.Group();rocket.name='model-rocket';engineering.add(rocket);rocket.position.set(-.5,-.03,0);
  cyl(rocket,0,-.05,0,.17,.17,.86,ivory);cyl(rocket,0,.48,0,0,.17,.24,red);cyl(rocket,0,-.51,0,.15,.12,.12,brass);
  for(let i=0;i<3;i++){const fin=box(rocket,Math.cos(i*2.094)*.18,-.36,Math.sin(i*2.094)*.18,.12,.36,.19,red);fin.rotation.y=-i*2.094;fin.rotation.z=i===0?-.3:0;}
  const port=cyl(rocket,0,.12,.173,.09,.09,.025,brass);port.rotation.x=Math.PI/2;const window=cyl(rocket,0,.12,.19,.064,.064,.015,glass);window.rotation.x=Math.PI/2;
@@ -205,11 +207,12 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const upperBody=new T.Group();upperBody.name='butler-idle-body';butler.add(upperBody);
  const torso=cyl(upperBody,0,-.35,0,.33,.44,1.22,dark);torso.scale.z=.65;
  const shirt=box(upperBody,0,-.24,.266,.29,.73,.03,ivory);shirt.rotation.x=-.11;
- const arms:T.Group[]=[],legs:T.Group[]=[];
+ const arms:T.Group[]=[],legs:T.Group[]=[],sleeves:T.Mesh[]=[],forearms:T.Mesh[]=[],gloves:T.Mesh[]=[];
  for(const x of [-1,1]){
   const arm=new T.Group();arm.name=x===1?'butler-wave-arm':'butler-left-arm';arm.position.set(x*.31,.10,0);upperBody.add(arm);arms.push(arm);
-  rod(arm,v(0,0,0),v(x*.18,-.75,.12),.115,dark);
-  ball(arm,x*.18,-.78,.12,.12,ivory);
+  sleeves.push(cyl(arm,0,0,0,.115,.10,1,dark));
+  forearms.push(cyl(arm,0,0,0,.10,.079,1,dark));
+  const glove=ball(arm,0,0,0,.115,ivory);glove.name='butler-glove';gloves.push(glove);
   const leg=new T.Group();leg.position.set(x*.21,-.77,0);butler.add(leg);legs.push(leg);
   rod(leg,v(0,0,0),v(0,-.86,0),.125,dark);
   rounded(leg,0,-.906,.075,.24,.14,.38,black,.045);
@@ -222,96 +225,118 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const eyes=[-.1,.1].map(x=>ball(butlerHead,x,.36,.252,.025,black));
  const nose=ball(butlerHead,0,.27,.275,.045,skin);nose.scale.y=1.4;
  rod(butlerHead,v(-.08,.16,.25),v(.08,.16,.25),.012,dark);
- // Handheld versions share the shelf models' geometry and materials.
- const held=new T.Group();held.name='butler-held-props';held.visible=false;upperBody.add(held);
- function handheld(model:T.Group,name:string,scale:number){
-  const copy=model.clone();copy.name=name;copy.position.set(0,0,0);copy.rotation.set(0,0,0);
-  copy.scale.setScalar(scale);held.add(copy);return copy;
- }
- const newspaper=new T.Group();newspaper.name='newspaper';held.add(newspaper);
- for(const side of [-1,1]){
-  const leaf=new T.Group();leaf.rotation.y=side*.17;newspaper.add(leaf);
-  box(leaf,side*.25,0,0,.5,.47,.012,paper);
-  box(leaf,side*.25,.15,.009,.42,.042,.005,dark);
-  for(const column of [.13,.36])for(let line=0;line<5;line++){
-   box(leaf,side*column,.067-line*.05,.009,line===4?.13:.18,.011,.006,dark);
-  }
- }
- const snapshot=handheld(digicam,'camera',1.08);
- const shutterGlint=box(snapshot,-.22,.105,.117,.16,.065,.015,ivory);
- const flashMaterial=new T.MeshBasicMaterial({color:'#fff1c4'});
- resources.materials.push(flashMaterial);shutterGlint.material=flashMaterial;
- const toy=handheld(rocket,'model-rocket',.72);
- const handheldGame=handheld(device,'gameboy',.73);
- const heldPlayer=handheldGame.getObjectByName('handheld-player')!;
- const radio=new T.Group();radio.name='radio';held.add(radio);
+ const radioShelf=group('idle-radio',0,.42,0);
+ const radio=new T.Group();radio.name='radio';radio.position.y=.175;radioShelf.add(radio);
  rounded(radio,0,0,0,.63,.32,.16,walnut,.035);
  for(let i=0;i<6;i++)box(radio,-.23+i*.046,0,.09,.018,.21,.02,brass);
  box(radio,.16,.06,.092,.18,.047,.02,ivory);
  const tuningDial=ball(radio,.16,-.059,.093,.055,black);
  box(tuningDial,0,.025,.048,.013,.036,.012,ivory);
  rod(radio,v(.21,.14,0),v(.35,.43,0),.009,silver);
- const activities=[
-  {prop:newspaper, height:.13, spread:.44, gaze:.28},
-  {prop:snapshot, height:.61, spread:.29, gaze:-.08},
-  {prop:toy, height:.27, spread:.12, gaze:.02},
-  {prop:handheldGame, height:.13, spread:.19, gaze:.28},
-  {prop:radio, height:.13, spread:.23, gaze:.24},
+ const shelfProps=[
+  {name:'newspaper',object:newspaper,grip:v(0,.55,0)},
+  {name:'camera',object:digicam,grip:v(0,0,0)},
+  {name:'model-rocket',object:rocket,grip:v(0,-.08,0)},
+  {name:'gameboy',object:device,grip:v(0,-.10,0)},
+  {name:'radio',object:radio,grip:v(0,0,0)},
  ];
- const identity=new T.Quaternion();
- const restHands=[v(-.18,-.78,.12),v(.18,-.78,.12)];
- const direction=new T.Vector3(),leftHand=new T.Vector3(),rightHand=new T.Vector3();
- const restDirections=restHands.map(point=>point.clone().normalize());
- butler.userData.updateIdle=(time:number,motion:boolean)=>{
-  const t=motion?time/1000:0, phase=t%4.8;
-  const activity=activities[Math.floor(t/4.8)%activities.length];
-  const {prop,spread,gaze}=activity;
-  const lift=T.MathUtils.smoothstep(phase,.10,.85)*(1-T.MathUtils.smoothstep(phase,3.9,4.7));
-  const sway=Math.sin(t*2.3), tap=Math.sin(t*10);
-  const breath=(1-Math.cos(t*1.65))/2;
-  upperBody.position.set(.043*sway,.04*breath,0);
-  upperBody.scale.z=1+.025*breath;
-  upperBody.rotation.z=.039*sway;
-  butlerHead.rotation.y=(prop===snapshot?.25:.12)*sway*lift;
-  butlerHead.rotation.x=gaze*lift;
-  held.visible=motion&&lift>.025;
-  for(const item of activities)item.prop.visible=item.prop===prop;
-  const height=activity.height+(prop===toy ? .19*sway : 0);
-  const center=prop===toy?.32*Math.sin(t*2):0;
+ butler.userData.shelfProps=shelfProps;
+ const handAnchor=new T.Group();handAnchor.name='butler-hand-anchor';upperBody.add(handAnchor);
+ butler.userData.handAnchor=handAnchor;
+ const origin=v(0,0,0),up=v(0,1,0),elbow=v(0,0,0),bend=v(0,0,0),axis=v(0,0,0);
+ const hand=v(0,0,0),rightHand=v(0,0,0),segment=v(0,0,0),target=v(0,0,0);
+ function boneBetween(bone:T.Mesh,a:T.Vector3,b:T.Vector3){
+  segment.subVectors(b,a);
+  bone.scale.y=segment.length();
+  bone.position.copy(a).lerp(b,.5);
+  bone.quaternion.setFromUnitVectors(up,segment.normalize());
+ }
+ function poseArm(index:number,point:T.Vector3){
+  const arm=arms[index],side=index*2-1;
+  hand.subVectors(point,arm.position).clampLength(.01,.86);
+  axis.copy(hand).normalize();
+  // Two equal arm segments meet at an outward, lowered elbow.
+  bend.set(side*.7,-.7,-.45).addScaledVector(axis,-bend.dot(axis)).normalize();
+  elbow.copy(hand).multiplyScalar(.5).addScaledVector(bend,Math.sqrt(Math.max(0,.43**2-hand.lengthSq()/4)));
+  boneBetween(sleeves[index],origin,elbow);
+  boneBetween(forearms[index],elbow,hand);
+  gloves[index].position.copy(hand);
+ }
+ function centerAnchor(){
+  handAnchor.position.copy(gloves[0].position).applyQuaternion(arms[0].quaternion).add(arms[0].position);
+  rightHand.copy(gloves[1].position).applyQuaternion(arms[1].quaternion).add(arms[1].position);
+  handAnchor.position.lerp(rightHand,.5);
+ }
+ function restingArms(){
+  for(let i=0;i<2;i++)poseArm(i,target.set((i*2-1)*.49,-.68,.12));
+ }
+ function resetUpperBody(){
+  upperBody.position.set(0,0,0);upperBody.rotation.set(0,0,0);
+  butlerHead.rotation.set(0,0,0);handAnchor.rotation.set(0,0,0);
+  for(const arm of arms)arm.rotation.set(0,0,0);
+  for(const eye of eyes)eye.scale.y=1;
+ }
+ function poseHands(x:number,y:number,z:number,spread:number,tap=0){
   for(let i=0;i<2;i++){
-   const side=i*2-1, arm=arms[i];
-   const hand=i===0?leftHand:rightHand;
-   const usingControls=prop===handheldGame || (prop===radio && i===1);
-   const press=usingControls ? side*.045*tap : 0;
-   direction.set(center+side*spread-arm.position.x,height+press-arm.position.y,.57);
-   arm.quaternion.setFromUnitVectors(restDirections[i],direction.normalize());
-   arm.quaternion.slerp(identity,1-lift);
-   hand.copy(restHands[i]).applyQuaternion(arm.quaternion).add(arm.position);
+   const side=i*2-1;
+   poseArm(i,target.set(x+side*spread,y+side*tap,z));
   }
-  held.position.copy(leftHand).lerp(rightHand,.5);
-  newspaper.children[1].rotation.y=.17+.25*(.5+.5*Math.sin(t*2.3));
-  shutterGlint.visible=phase>2.50&&phase<2.68;
-  heldPlayer.position.x=-.08+(Math.floor(t*3)%8)*.021;
-  held.rotation.set(prop===handheldGame?-1.95:0,prop===snapshot?.28*sway:0,prop===toy?-.45*sway:prop===newspaper?.035*sway:0);
-  tuningDial.rotation.z=.9*Math.sin(t*5);
+  centerAnchor();
+ }
+ butler.userData.poseReach=(localPoint:T.Vector3)=>{
+  resetUpperBody();
+  poseHands(localPoint.x,localPoint.y,localPoint.z,.105);
+  butlerHead.rotation.x=T.MathUtils.clamp((.55-localPoint.y)*.24,-.25,.45);
+  butlerHead.rotation.y=T.MathUtils.clamp(localPoint.x*.35,-.32,.32);
+ };
+ butler.userData.poseActivity=(name:string,seconds:number)=>{
+  resetUpperBody();
+  const sway=Math.sin(seconds*2.1),tap=Math.sin(seconds*8);
+  switch(name){
+   case 'camera':
+    poseHands(.045*sway,.56,.52,.245);
+    handAnchor.rotation.y=.14*sway;butlerHead.rotation.y=.14*sway;
+    break;
+   case 'model-rocket':
+    poseHands(.28*sway,.22+.18*Math.cos(seconds*2.1),.56,.14);
+    handAnchor.rotation.z=-.42*sway;butlerHead.rotation.y=.25*sway;
+    break;
+   case 'gameboy':
+    poseHands(0,.04,.51,.21,.022*tap);
+    handAnchor.rotation.x=-1.98;butlerHead.rotation.x=.32;
+    break;
+   case 'radio':
+    poseHands(.06,.16,.5,.23,.022*tap);
+    tuningDial.rotation.z=.9*Math.sin(seconds*3);
+    butlerHead.rotation.z=.09*sway;butlerHead.rotation.x=.22;
+    break;
+   default:
+    poseHands(0,.05,.52,.54);
+    handAnchor.rotation.x=-.12;butlerHead.rotation.y=.12*sway;butlerHead.rotation.x=.23;
+  }
+ };
+ butler.userData.updateIdle=(time:number,motion:boolean)=>{
+  resetUpperBody();restingArms();
+  const t=motion?time/1000:0;
+  upperBody.position.y=.018*(1-Math.cos(t*1.65));
+  butlerHead.rotation.y=.09*Math.sin(t*.82);
   const blink=Math.max(0,1-Math.abs((t%5.7)-2.7)/.105);
   for(const eye of eyes)eye.scale.y=1-.94*blink;
+  centerAnchor();
  };
  butler.userData.updateWalk=(time:number,stride:number,climb:boolean,sliding=false)=>{
-  held.visible=false;
-  upperBody.position.set(0,0,0);upperBody.rotation.z=0;upperBody.scale.z=1;
-  butlerHead.rotation.set(0,0,0);
-  for(const eye of eyes)eye.scale.y=1;
+  resetUpperBody();restingArms();
   const step=Math.sin(time*(climb?.011:.012))*stride;
   for(let i=0;i<2;i++){
    const phase=(i===0?1:-1)*step;
-   arms[i].rotation.y=0;
    arms[i].rotation.x=sliding?-.95+phase*.06:(climb?-1.72*stride:0)-phase*(climb?.55:.38);
    arms[i].rotation.z=(i===0?-1:1)*(climb?.13*stride:0);
    legs[i].rotation.x=phase*(climb?.72:.46);
    legs[i].position.y=-.77+Math.max(0,phase)*(climb?.24:.06);
   }
+  centerAnchor();
  };
+ butler.userData.updateIdle(0,false);
  const lamp=group('lamp',.94,1.76,-2.54);cyl(lamp,0,-.49,0,.27,.32,.065,brass);cyl(lamp,0,-.14,0,.027,.04,.7,brass);const shadeMaterial=mat('#d6c49a');shadeMaterial.side=T.DoubleSide;mesh(lamp,new T.CylinderGeometry(.27,.49,.52,40,1,true),shadeMaterial,0,.37,0);for(const y of [.11,.63]){const rim=mesh(lamp,new T.TorusGeometry(y===.11?.49:.27,.015,8,40),brass,0,y,0);rim.rotation.x=Math.PI/2;}const glow=mat('#fff0c4');glow.emissive=new T.Color('#ffc679');glow.emissiveIntensity=1.5;ball(lamp,0,.29,0,.095,glow);rod(lamp,v(.13,.2,0),v(.13,-.03,0),.008,brass);ball(lamp,.13,-.045,0,.024,brass);lamp.userData.switchPosition=v(.13,-.045,0);lamp.userData.bulb=glow;
  const ladder=group('ladder',bookcase.ladderX,2.48,bookcase.ladderZ);
  const wheelRadius=.105,wheelY=-.02+wheelRadius-ladder.position.y;

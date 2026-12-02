@@ -13,12 +13,10 @@ it('returns restored focus to Explore without revealing the closed page list', a
   create.mockReturnValue(room);
   const { container } = render(<SeatedRoom navigate={vi.fn()} toggleLamp={vi.fn()} toggleAudio={vi.fn()} openIndex={vi.fn()} playing={false} motion={true}/>);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Look left' }).hasAttribute('disabled')).toBe(false));
-  expect(screen.getByText('Click a piece to open its collection · drag to look around')).toBeTruthy();
+  expect(screen.queryByText('Click a piece to open its collection · drag to look around')).toBeNull();
   expect(screen.getByRole('button', { name: 'Reset room view' }).textContent).toBe('Reset view');
-  const clock=screen.getByRole('time',{name:'Current local time'});
-  const timestamp=Date.parse(clock.getAttribute('datetime')||'');
-  expect(Math.abs(Date.now()-timestamp)).toBeLessThan(60_000);
-  expect(clock.textContent).toBe(new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(timestamp));
+  expect(screen.queryByRole('time')).toBeNull();
+  expect(screen.queryByRole('navigation',{name:'Main navigation'})).toBeNull();
   const trigger = screen.getByRole('button', { name: 'Explore' });
   const contact = container.querySelector<HTMLButtonElement>('#object-contact')!;
   act(() => contact.focus());
