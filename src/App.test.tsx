@@ -54,7 +54,7 @@ describe('room menu controls',()=>{
   it('mutes room ambience from the menu',async()=>{
     history.replaceState({},'', '/');const user=userEvent.setup();render(<App/>);
     await waitFor(()=>expect(audio.start).toHaveBeenCalled());
-    await user.click(screen.getByRole('button',{name:'Mute room ambience'}));
+    await user.click(screen.getByRole('button',{name:'Record player · Stop music'}));
     expect(audio.pause).toHaveBeenCalled();
   });
   it('switches the darkroom and immediately refreshes posts on every click',async()=>{

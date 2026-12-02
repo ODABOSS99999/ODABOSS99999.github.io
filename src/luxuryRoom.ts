@@ -110,7 +110,11 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  const star=pixelMaterial('#c9d6e5');
  for(const [x,y,size] of [[2.89,4.9,.022],[3.17,4.55,.03],[3.48,4.99,.025],[3.76,4.69,.018],[4.04,4.88,.025],[4.49,4.96,.018],[4.62,4.47,.024],[5.51,4.95,.024],[5.75,4.49,.02],[3.56,4.27,.022],[4.41,4.29,.018]])box(landscapeX(x),y,-4.61,size,size,.008,star);
  const cloud=pixelMaterial('#29364e');
- for(const [x,y,w,h] of [[3.28,4.09,.78,.11],[3.51,4.2,.44,.11],[5.38,3.94,.92,.1],[5.62,4.04,.44,.1]])box(landscapeX(x),y,-4.6,w,h,.012,cloud);
+ const cloudBanks=[[[3.28,4.09,.78,.11],[3.51,4.2,.44,.11]],[[5.38,3.94,.92,.1],[5.62,4.04,.44,.1]]].map(parts=>{
+  const bank=new T.Group();bank.name='window-cloud-bank';scene.add(bank);
+  for(const [x,y,w,h] of parts)mesh(new T.BoxGeometry(w,h,.012),cloud,landscapeX(x),y,-4.6,bank);
+  return bank;
+ });
  const hills=pixelMaterial('#142b2c');
  const paneWidth=width-.15;
  for(const [i,h] of [.22,.34,.28,.4,.3,.22,.35,.26].entries())box(center-paneWidth/2+(i+.5)*paneWidth/8,bottom+.065+h/2,-4.57,paneWidth/8,h,.02,hills);
@@ -153,7 +157,14 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  }
  const pendant=mesh(new T.OctahedronGeometry(.16),crystal,0,4.28,0,chandelier);pendant.scale.y=1.8;
  const light=new T.PointLight('#ffdb9a',14,15,2);light.position.copy(chandelier.position);light.position.y=5.02;scene.add(light);
- return {update:(weights:LightingWeights)=>{sky.color.copy(nightSky).lerp(daySky,weights.daylight);light.intensity=blendLight(weights,7,14,2);glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);}};
+ return {update:(weights:LightingWeights,seconds:number)=>{
+  // The room clock pauses for reduced motion and when the document is hidden.
+  cloudBanks[0].position.x=.25*Math.sin(seconds*.14);
+  cloudBanks[1].position.x=.11*Math.sin(seconds*.20);
+  sky.color.copy(nightSky).lerp(daySky,weights.daylight);
+  light.intensity=blendLight(weights,7,14,2);
+  glow.emissiveIntensity=blendLight(weights,1.2,2.3,.35);
+ }};
 }
 
 export function createTurntable(scene:T.Scene,resources:RoomResources){
@@ -174,9 +185,10 @@ export function createTurntable(scene:T.Scene,resources:RoomResources){
  const arm=new T.Group();arm.name='record-tonearm';arm.position.set(.62,.2,-.4);body.add(arm);cylinder(0,0,0,.075,.08,metal,arm);box(0,.07,.19,.025,.025,.38,metal,arm);const bend=box(-.105,.07,.44,.025,.025,.29,metal,arm);bend.rotation.y=-.8;box(-.21,.052,.54,.075,.035,.13,black,arm);cylinder(-.21,.015,.57,.005,.06,metal,arm);box(.015,.07,-.1,.1,.1,.13,black,arm);
  cylinder(.64,.153,.43,.065,.025,metal);box(.32,.151,.46,.17,.01,.1,ivory);
  const ledMat=new T.MeshStandardMaterial({color:'#779775',emissive:'#91ba6c',emissiveIntensity:0});materials.push(ledMat);mesh(new T.SphereGeometry(.018,8,6),ledMat,.7,.025,.684);
- const lid=new T.Group();lid.position.set(0,.13,-.67);lid.rotation.x=-1.22;body.add(lid);
+ const lid=new T.Group();lid.name='record-lid';lid.position.set(0,.36,-.67);lid.rotation.x=-1.22;body.add(lid);
  const acrylic=new T.MeshPhysicalMaterial({color:'#b7c1b4',transparent:true,opacity:.13,roughness:.15,metalness:.05,side:T.DoubleSide,depthWrite:false});materials.push(acrylic);
- box(0,0,.67,1.88,.025,1.36,acrylic,lid);for(const x of [-.94,.94])box(x,0,.67,.018,.022,1.36,metal,lid);box(0,0,1.35,1.88,.02,.018,metal,lid);
+ const cover=box(0,0,.67,1.88,.025,1.36,acrylic,lid);cover.userData.hitSurface=true;for(const x of [-.94,.94])box(x,0,.67,.018,.022,1.36,metal,lid);const grip=box(0,0,1.35,1.88,.02,.018,metal,lid);
+ box(0,-.1,1.35,1.88,.2,.014,acrylic,lid);for(const x of [-.94,.94])box(x,-.1,.67,.014,.2,1.36,acrylic,lid);
  let speed=0,cue=0,last=0;
- return{body,update:(time:number,playing:boolean,motion:boolean)=>{const dt=Math.min((time-last)/1000,.05);last=time;speed=motion?T.MathUtils.damp(speed,playing?1:0,3,dt):(playing?1:0);cue=motion?T.MathUtils.damp(cue,playing?1:0,4,dt):(playing?1:0);if(motion)platter.rotation.y-=dt*speed*Math.PI*2*33.333/60;arm.rotation.y=.2-cue*.98;arm.position.y=.2+(1-cue)*.07;ledMat.emissiveIntensity=playing?1.5:0;}};
+ return{body,lid,grip,update:(time:number,playing:boolean,motion:boolean)=>{const dt=Math.min((time-last)/1000,.05);last=time;speed=motion?T.MathUtils.damp(speed,playing?1:0,3,dt):(playing?1:0);cue=motion?T.MathUtils.damp(cue,playing?1:0,4,dt):(playing?1:0);if(motion)platter.rotation.y-=dt*speed*Math.PI*2*33.333/60;arm.rotation.y=.2-cue*.98;arm.position.y=.2+(1-cue)*.07;ledMat.emissiveIntensity=playing?1.5:0;}};
 }

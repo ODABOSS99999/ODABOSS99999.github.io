@@ -22,13 +22,14 @@ describe('shelf models',()=>{
    expect(Math.abs(axle.z)).toBeCloseTo(1,6);
   }
  });
- it('rests the newspaper stand on its shelf and mounts a photographic slide in the lower display',()=>{
+ it('places the newspaper and clothbound book on their shelves',()=>{
   const models=setup(),stand=models.get('published')!.getObjectByName('news-stand-foot')!;
   stand.updateWorldMatrix(true,true);
   expect(new T.Box3().setFromObject(stand).min.y).toBeCloseTo(2.02);
-  const viewer=models.get('slide-viewer')!;
-  expect(viewer.userData.slideMount).toBeInstanceOf(T.Mesh);
-  expect(new T.Box3().setFromObject(viewer).min.y).toBeCloseTo(.42,2);
+  const book=models.get('clothbound-book')!;
+  expect(book.getObjectByName('book-pages')).toBeInstanceOf(T.Mesh);
+  expect(book.getObjectByName('book-spine')).toBeInstanceOf(T.Mesh);
+  expect(new T.Box3().setFromObject(book).min.y).toBeCloseTo(.42,2);
  });
  it('mounts square pixelated item frames flush to the wall without easels',()=>{
   const items=setup();
@@ -56,6 +57,18 @@ describe('shelf models',()=>{
    do{routine.update(time);time+=50;held ||= object.parent===rig.handAnchor;}while(routine.busy);
    expect(held).toBe(true);expect(object.parent).toBe(parent);expect(object.position.equals(start)).toBe(true);
   }
+ });
+ it('puts the newspaper back in its stand when a shelf activity is interrupted',()=>{
+  const butler=setup().get('butler')!, rig=butler.userData as Rig;
+  const paper=rig.shelfProps.find(prop=>prop.name==='newspaper')!.object;
+  const stand=paper.parent, restingPosition=paper.position.clone(), restingRotation=paper.quaternion.clone();
+  const routine=createShelfRoutine(butler,rig,()=>new T.Vector3(0,0,1));
+  for(let time=0;time<20000 && paper.parent!==rig.handAnchor;time+=50)routine.update(time);
+  expect(paper.parent).toBe(rig.handAnchor);
+  routine.reset();
+  expect(paper.parent).toBe(stand);
+  expect(paper.position.equals(restingPosition)).toBe(true);
+  expect(paper.quaternion.equals(restingRotation)).toBe(true);
  });
  it('shows a lit pixel game and freezes it for reduced motion',()=>{
   const engineering=setup().get('engineering')!,screen=engineering.getObjectByName('handheld-screen') as T.Mesh,player=engineering.getObjectByName('handheld-player')!;

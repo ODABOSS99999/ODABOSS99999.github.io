@@ -4,6 +4,7 @@ export type ShelfProp = {name:string; object:T.Object3D; grip:T.Vector3};
 export type Rig = {
   shelfProps:ShelfProp[];
   handAnchor:T.Object3D;
+  poseCrouch?:(drop:number)=>void;
   poseReach:(localPoint:T.Vector3)=>void;
   poseActivity:(name:string,seconds:number)=>void;
   updateWalk:(time:number,gait:number,climb:boolean)=>void;

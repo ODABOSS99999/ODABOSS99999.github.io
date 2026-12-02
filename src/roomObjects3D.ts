@@ -102,7 +102,8 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  digicam.scale.setScalar(.84);digicam.position.set(.96,-1.6+(.175+.015)*.84,-.04);digicam.rotation.y=.12;
  rounded(digicam,0,0,0,.69,.35,.19,silver,.035);
  rounded(digicam,.265,0,.045,.11,.32,.14,graphite,.025);
- box(digicam,-.22,.105,.103,.16,.065,.016,ivory);
+ const flashLens=mat('#e6daba');flashLens.emissive.set('#fff7cf');flashLens.emissiveIntensity=0;
+ box(digicam,-.22,.105,.103,.16,.065,.016,flashLens);
  box(digicam,.12,.105,.103,.075,.045,.016,opticDark);
  cyl(digicam,.21,.19,0,.035,.035,.025,lensMetal,20);
  for(const [z,r,d,m] of [[.12,.125,.06,graphite],[.158,.104,.02,lensMetal],[.172,.085,.012,lensCoating],[.181,.052,.008,opticDark]] as const){
@@ -170,20 +171,25 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const newsPrint=new T.MeshStandardMaterial({map:newsTexture,roughness:1});resources.materials.push(newsPrint);
  mesh(newspaper,new T.PlaneGeometry(1.53,1.12),newsPrint,0,.597,.009);
  }
- // An archival slide viewer with a mounted transparency and stacked slide trays.
- const viewer=group('slide-viewer',0,.42,0);
- rounded(viewer,0,.083,-.16,.74,.13,.43,dark);
- const hood=new T.Group();hood.position.set(0,.56,-.18);hood.rotation.x=-.18;viewer.add(hood);
- rounded(hood,0,0,0,.74,.78,.36,green,.08);
- rounded(hood,0,.07,.21,.63,.54,.10,ivory);
- const lightbox=mat('#f9e7b4');lightbox.emissive.set('#e8c694');lightbox.emissiveIntensity=.42;
- const slide=box(hood,0,.07,.265,.47,.35,.016,lightbox);
- viewer.userData.slideMount=slide;
- box(hood,0,-.25,.2,.49,.036,.032,black);
- for(let i=0;i<3;i++){
-  const tray=rounded(viewer,.56,.033+.061*i,-.20,.30,.044,.35,i===1?ivory:green,.012);
-  tray.rotation.y=.045*i;
+ // A standing clothbound volume with inset boards, sewn signatures and a ribbon.
+ const book=group('clothbound-book',0,.42,0);
+ book.rotation.y=-.22;
+ const cloth=mat('#375b55'),binding=mat('#283e39'),foil=mat('#c1a16b',.40,.54);
+ for(const z of [-.121,.121])box(book,0,.56,z,.81,1.12,.042,cloth);
+ box(book,.016,.56,0,.745,1.064,.20,ivory).name='book-pages';
+ box(book,-.378,.56,0,.059,1.12,.247,binding).name='book-spine';
+ for(const y of [.19,.25,.87,.93])box(book,-.378,y,0,.067,.022,.258,cloth);
+ for(let i=0;i<8;i++)box(book,.389,.56,(i-3.5)*.024,.003,1.052,.003,paper);
+ for(const x of [-.27,.309])box(book,x,.56,.144,.008,.89,.003,foil);
+ for(const y of [.115,1.005])box(book,.0195,y,.144,.587,.008,.003,foil);
+ for(const r of [.117,.087]){
+  const emblem=mesh(book,new T.TorusGeometry(r,.006,6,4),foil,.02,.62,.146);
+  emblem.rotation.z=Math.PI/2;
  }
+ box(book,.02,.36,.145,.22,.012,.005,foil);
+ box(book,.02,.327,.145,.13,.007,.005,foil);
+ box(book,.222,1.095,.009,.052,.015,.21,red);
+ box(book,.222,1.029,.108,.052,.135,.012,red);
  const engineering=group('engineering',-2.6,2.61,-3.98),rocket=new T.Group();rocket.name='model-rocket';engineering.add(rocket);rocket.position.set(-.5,-.03,0);
  cyl(rocket,0,-.05,0,.17,.17,.86,ivory);cyl(rocket,0,.48,0,0,.17,.24,red);cyl(rocket,0,-.51,0,.15,.12,.12,brass);
  for(let i=0;i<3;i++){const fin=box(rocket,Math.cos(i*2.094)*.18,-.36,Math.sin(i*2.094)*.18,.12,.36,.19,red);fin.rotation.y=-i*2.094;fin.rotation.z=i===0?-.3:0;}
@@ -208,14 +214,18 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const torso=cyl(upperBody,0,-.35,0,.33,.44,1.22,dark);torso.scale.z=.65;
  const shirt=box(upperBody,0,-.24,.266,.29,.73,.03,ivory);shirt.rotation.x=-.11;
  const arms:T.Group[]=[],legs:T.Group[]=[],sleeves:T.Mesh[]=[],forearms:T.Mesh[]=[],gloves:T.Mesh[]=[];
+ const knees:T.Group[]=[],feet:T.Mesh[]=[];
  for(const x of [-1,1]){
   const arm=new T.Group();arm.name=x===1?'butler-wave-arm':'butler-left-arm';arm.position.set(x*.31,.10,0);upperBody.add(arm);arms.push(arm);
   sleeves.push(cyl(arm,0,0,0,.115,.10,1,dark));
   forearms.push(cyl(arm,0,0,0,.10,.079,1,dark));
   const glove=ball(arm,0,0,0,.115,ivory);glove.name='butler-glove';gloves.push(glove);
   const leg=new T.Group();leg.position.set(x*.21,-.77,0);butler.add(leg);legs.push(leg);
-  rod(leg,v(0,0,0),v(0,-.86,0),.125,dark);
-  rounded(leg,0,-.906,.075,.24,.14,.38,black,.045);
+  rod(leg,v(0,0,0),v(0,-.43,0),.125,dark);
+  const knee=new T.Group();knee.position.y=-.43;leg.add(knee);knees.push(knee);
+  rod(knee,v(0,0,0),v(0,-.43,0),.12,dark);
+  const ankle=new T.Group();ankle.position.y=-.43;knee.add(ankle);
+  feet.push(rounded(ankle,0,-.046,.075,.24,.14,.38,black,.045));
   const bow=mesh(upperBody,new T.ConeGeometry(.1,.15,3),red,x*.073,.02,.28);bow.rotation.z=x*Math.PI/2;
  }
  cyl(upperBody,0,.32,0,.115,.13,.24,skin);
@@ -271,6 +281,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   for(let i=0;i<2;i++)poseArm(i,target.set((i*2-1)*.49,-.68,.12));
  }
  function resetUpperBody(){
+  flashLens.emissiveIntensity=0;
   upperBody.position.set(0,0,0);upperBody.rotation.set(0,0,0);
   butlerHead.rotation.set(0,0,0);handAnchor.rotation.set(0,0,0);
   for(const arm of arms)arm.rotation.set(0,0,0);
@@ -293,10 +304,13 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   resetUpperBody();
   const sway=Math.sin(seconds*2.1),tap=Math.sin(seconds*8);
   switch(name){
-   case 'camera':
-    poseHands(.045*sway,.56,.52,.245);
+   case 'camera': {
+    const shutter=Math.max(0,1-Math.abs(seconds-1.9)/.15);
+    flashLens.emissiveIntensity=shutter*2;
+    poseHands(.045*sway,.56-.018*shutter,.52,.245,.024*shutter);
     handAnchor.rotation.y=.14*sway;butlerHead.rotation.y=.14*sway;
     break;
+   }
    case 'model-rocket':
     poseHands(.28*sway,.22+.18*Math.cos(seconds*2.1),.56,.14);
     handAnchor.rotation.z=-.42*sway;butlerHead.rotation.y=.25*sway;
@@ -324,6 +338,14 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   for(const eye of eyes)eye.scale.y=1-.94*blink;
   centerAnchor();
  };
+ // Bend both segments equally so lowering the hips keeps the ankles on the floor.
+ butler.userData.poseCrouch=(drop:number)=>{
+  const angle=Math.acos(T.MathUtils.clamp(1-drop/.86,0,1));
+  for(let i=0;i<legs.length;i++){
+   legs[i].rotation.x=-angle;knees[i].rotation.x=2*angle;
+   feet[i].parent!.rotation.x=-angle;
+  }
+ };
  butler.userData.updateWalk=(time:number,stride:number,climb:boolean,sliding=false)=>{
   resetUpperBody();restingArms();
   const step=Math.sin(time*(climb?.011:.012))*stride;
@@ -331,6 +353,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
    const phase=(i===0?1:-1)*step;
    arms[i].rotation.x=sliding?-.95+phase*.06:(climb?-1.72*stride:0)-phase*(climb?.55:.38);
    arms[i].rotation.z=(i===0?-1:1)*(climb?.13*stride:0);
+   knees[i].rotation.x=0;feet[i].parent!.rotation.x=0;
    legs[i].rotation.x=phase*(climb?.72:.46);
    legs[i].position.y=-.77+Math.max(0,phase)*(climb?.24:.06);
   }
@@ -347,8 +370,8 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   const wheel=cyl(ladder,x,wheelY,.20,wheelRadius,wheelRadius,.07,black,24);wheel.rotation.x=Math.PI/2;wheel.name='ladder-wheel';
   const hub=cyl(ladder,x,wheelY,.20,.035,.035,.08,brass);hub.rotation.x=Math.PI/2;
   rod(ladder,v(x,wheelY,.20),v(x,-2.23,.19),.022,brass);
-  rod(ladder,v(x,2.22,-.18),v(x,2.54,-.23),.035,brass);
-  const roller=cyl(ladder,x,2.54,-.23,.075,.075,.084,brass);
+  rod(ladder,v(x,2.22,-.18),v(x,2.925,-.23),.035,brass);
+  const roller=cyl(ladder,x,2.925,-.23,.075,.075,.084,brass);
   roller.rotation.x=Math.PI/2;
   roller.name='ladder-track-roller';
  }

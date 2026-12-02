@@ -22,7 +22,7 @@ export function pickRoomItem(ray:T.Raycaster,scene:T.Scene,items:Map<string,T.Gr
   let visible=true;for(let node:T.Object3D|null=hit.object;node;node=node.parent)if(!node.visible)visible=false;
   if(!visible)continue;
   const material=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex??0]:hit.object.material;
-  if(!material.visible||(material.transparent&&material.opacity<.2))continue;
+  if(!material.visible||(material.transparent&&material.opacity<.2&&!hit.object.userData.hitSurface))continue;
   const surface=material as T.MeshBasicMaterial;
   if((material.transparent||material.alphaTest>0)&&!opaqueAt(surface.map||undefined,hit.uv))continue;
   for(let node:T.Object3D|null=hit.object;node;node=node.parent){

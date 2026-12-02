@@ -61,6 +61,7 @@ export function createButlerTour(butler:T.Group, stops:Stop[], pose:(time:number
       }
       return next.slideTo!==undefined?'sliding':next.climb?'climbing':next.pause&&fraction===1?'visiting':'walking';
     },
+    cancel(time:number) { if(walking)reset();nextTour=time+24_000; },
     start(time:number) { nextTour=time; },
   };
 }

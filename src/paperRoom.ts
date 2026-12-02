@@ -1,3 +1,4 @@
+import { createRecordVisit } from './butlerRecordVisit';
 import { createShelfRoutine, type Rig } from './butlerShelfRoutine';
 import { recommendations } from './recommendations';
 import {followerRatingsPreferenceEvent} from './instagramLedger';
@@ -18,7 +19,7 @@ import { pickRoomItem } from './roomHitTargets';
 import { blendLight, createLightingTransition } from './roomLighting';
 import type { LightingWeights } from './roomLighting';
 import { advanceRoomView, clampRoomPitch, clampRoomYaw, getRoomCameraFraming, roomMotionEnabled, roomRestPitch } from './roomCamera';
-type State={motion:boolean;playing:boolean;lighting:string;covered?:boolean};
+type State={motion:boolean;playing:boolean;soundEnabled?:boolean;lighting:string;covered?:boolean};
 const svg=(body:string,w=320,h=240)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:string|null)=>void,activate:(id:string)=>void,sound:(effect:RoomSound)=>void=()=>{}){
  const renderer=new T.WebGLRenderer({antialias:true});renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor('#252d28');host.appendChild(renderer.domElement);
@@ -124,7 +125,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   item.position.copy(shelfPoint(bay,across,item.position.y,forward));
   item.rotation.y+=shelfBays[bay].yaw;
  }
- for(const [id,bay,forward] of [['photography',0,-.11],['published',0,-.10],['slide-viewer',1,-.12],['about',1,-.23],['engineering',1,-.10],['favorites',2,-.25]] as const)
+ for(const [id,bay,forward] of [['photography',0,-.11],['published',0,-.10],['clothbound-book',1,-.20],['about',1,-.23],['engineering',1,-.10],['favorites',2,-.25]] as const)
   placeItem(modeled.get(id)!,bay,0,forward);
  modeled.get('engineering')!.scale.setScalar(.87);
  const radio=modeled.get('idle-radio')!;radio.position.y=2.02;placeItem(radio,2,1.01,-.16);
@@ -237,18 +238,17 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const turntable=createTurntable(scene,{geometries,materials});
  turntable.body.position.y=.59;
  placeItem(turntable.body,0,0,-.17);
- turntable.body.scale.setScalar(.76);
+ turntable.body.scale.setScalar(.76);items.set('record',turntable.body);
  const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),0,1.2,0,1.2,.8);
  placeItem(notes,0,0,.17);
  notes.visible=false;
- const railZ=bookcase.ladderZ-.23,railY=4.91;
+ const railZ=bookcase.ladderZ-.23,railY=5.29;
  const trackGeometry=new T.CylinderGeometry(.042,.042,bookcase.railEnd-bookcase.railStart,20);
  geometries.push(trackGeometry);
  const track=new T.Mesh(trackGeometry,brassTrim);track.rotation.z=Math.PI/2;
  track.position.set((bookcase.railEnd+bookcase.railStart)/2,railY,railZ);scene.add(track);
  for(const x of [bookcase.railStart,-2.8,bookcase.railEnd]){
-  box(x,5.22,-4.18,.15,.19,.07,brassTrim);
-  box(x,5.07,-4.18,.075,.34,.075,brassTrim);
+  box(x,railY,-4.18,.15,.14,.07,brassTrim);
   box(x,railY,(railZ-4.18)/2,.075,.07,railZ+4.18,brassTrim);
  }
  let pickup:number|null=null;
@@ -256,12 +256,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.round(1024*h/w);const context=canvas.getContext('2d')!;context.fillStyle='#30251f';context.fillRect(0,0,canvas.width,canvas.height);
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);
-  const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});materials.push(m);const geometry=new T.PlaneGeometry(w,h);geometries.push(geometry);const photo=new T.Mesh(geometry,m);photo.position.set(0,0,.097);const mounts=items.get(id)?.userData.photoMounts as T.Group[]|undefined;const mount=id==='slide-viewer'?items.get(id)?.userData.slideMount:mounts?.[id==='favorites'&&x>0?1:0];if(id==='slide-viewer')photo.position.z=.009;if(mount)photo.scale.setScalar(mount.userData.photoScale??1);(mount??items.get(id))?.add(photo);
+  const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});materials.push(m);const geometry=new T.PlaneGeometry(w,h);geometries.push(geometry);const photo=new T.Mesh(geometry,m);photo.position.set(0,0,.097);const mounts=items.get(id)?.userData.photoMounts as T.Group[]|undefined;const mount=mounts?.[id==='favorites'&&x>0?1:0];if(mount)photo.scale.setScalar(mount.userData.photoScale??1);(mount??items.get(id))?.add(photo);
   refreshScene();
   const image=new Image();image.onload=()=>{if(disposed)return;const scale=Math.max(canvas.width/image.width,canvas.height/image.height),iw=image.width*scale,ih=image.height*scale;context.drawImage(image,(canvas.width-iw)/2,(canvas.height-ih)/2,iw,ih);tex.needsUpdate=true;needsRender=true;};image.src=src;
  }
  loadInstagramSnapshot().then(snapshot=>{if(disposed)return;const source=(id:string)=>snapshot.posts.find(p=>p.id===id)?.image.src;const first=source('18151133245558753'),second=source('18117687656072162');if(first)photoInFrame('favorites',first,-.386,-.006,.601,.7,Math.PI/45);if(second)photoInFrame('favorites',second,.4,-.177,.538,.49,-Math.PI/45);}).catch(()=>{});
- photoInFrame('slide-viewer','/instagram/media/17887790223622703.webp',0,0,.46,.34,0);
  photoInFrame('about','/instagram/profile.jpg',0,-.05,.93,.93,-Math.PI/45);
  const ambient=new T.HemisphereLight('#eee3c8','#3b2920',2.4);scene.add(ambient);const sun=new T.DirectionalLight('#ffe0ad',1.4);sun.position.set(-4,7,5);scene.add(sun);
  const bulb=modeled.get('lamp')?.userData.bulb as T.MeshStandardMaterial|undefined;
@@ -273,7 +272,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const ambientColors=palette('#eee3c8','#eee3c8','#ff3730'),sunColors=palette('#ffe0ad','#ffe0ad','#ff241c'),paperColors=palette('#ffffff','#ffe8c5','#e56e63'),backgroundColors=palette('#889381','#394238','#292329');
  const paperColor=new T.Color(),backgroundColor=new T.Color();
  const blendColor=(out:T.Color,colors:readonly T.Color[],weights:LightingWeights)=>out.setRGB(blendLight(weights,colors[0].r,colors[1].r,colors[2].r),blendLight(weights,colors[0].g,colors[1].g,colors[2].g),blendLight(weights,colors[0].b,colors[1].b,colors[2].b));
- const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','slide-viewer','recommendations','butler','contact','receiver','lamp','ladder']);
+ const contentTargets=new Set(['photography','about','favorites','published','engineering','stats','music','shelf-books','recommendations','butler','contact','receiver','lamp','ladder','record']);
  const butler=modeled.get('butler')!;
  const routine=createShelfRoutine(butler,butler.userData as Rig,name=>{
   const bay=name==='radio'?2:name==='gameboy'||name==='model-rocket'?1:0;
@@ -310,8 +309,11 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   {point:waypoint(ladderX+.59,floor,-3.95),face:-Math.PI/2},
   {point:waypoint(-.36,floor,-3.95),face:0},
  ],butler.userData.updateWalk,modeled.get('ladder'));
+ const recordVisit=createRecordVisit(butler,butler.userData as Rig,shelfPoint(0,0,floor,.42),shelfBays[0].yaw+Math.PI,turntable.grip,turntable.lid);
+ const soundOn=()=>state().soundEnabled??state().playing;
+ recordVisit.settle(soundOn());
  const interactiveItems=new Map([...items].filter(([id])=>contentTargets.has(id)));
- const aliases=(id:string)=>id==='butler'||id==='receiver'?'contact':id==='shelf-books'?'music':id==='slide-viewer'?'photography':id;
+ const aliases=(id:string)=>id==='butler'||id==='receiver'?'contact':id==='shelf-books'?'music':id;
  scene.updateMatrixWorld(true);
  let lastPointer:{clientX:number;clientY:number}|null=null;
  const variants=new WeakMap<T.Material,T.Material>();
@@ -362,7 +364,19 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  };
  function action(raw:string){
   const id=aliases(raw),motion=roomMotionEnabled(state().motion,reduced.matches,!document.hidden);
-  if(id==='ladder'){if(motion){routine.reset();tour.start(motionTime);}return;}
+  if(id==='record'){
+   const open=!soundOn();
+   if(motion){
+    if(recordVisit.phase==='idle'){
+     const position=butler.position.clone(),heading=butler.rotation.y;
+     routine.reset();tour.cancel(motionTime);
+     butler.position.copy(position);butler.rotation.y=heading;
+    }
+    recordVisit.request(motionTime,open);
+   }else recordVisit.settle(open);
+   activate('ambience');refreshScene();return;
+  }
+  if(id==='ladder'){if(motion){recordVisit.settle(soundOn());routine.reset();tour.start(motionTime);}return;}
   if(id==='contact'){if(pickup!==null)return;sound('ring');sound('pickup');if(motion){pickup=motionTime;return;}}activate(id);
  }
  const press=(e:PointerEvent)=>{
@@ -429,7 +443,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
    setHover(pick(lastPointer));
    needsPick=false;
   }
-  const stateChanged=previousState?.lighting!==s.lighting||previousState?.playing!==s.playing||wasMoving!==motion;
+  const stateChanged=previousState?.lighting!==s.lighting||previousState?.playing!==s.playing||previousState?.soundEnabled!==s.soundEnabled||wasMoving!==motion;
   if(!motion&&!needsRender&&!stateChanged)return;
   previousState=s;wasMoving=motion;needsRender=false;
   if(needsHighlight)updateHighlight();
@@ -439,7 +453,9 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   fireplace.update(motionTime,motion);
   turntable.update(motionTime,s.playing,motion);
   modeled.get('engineering')?.userData.updateScreen?.(motionTime,motion);
-  const tourState=tour.update(motionTime,motion,pickup===null&&!routine.busy);
+  if(!motion||recordVisit.phase==='idle')recordVisit.settle(s.soundEnabled??s.playing);
+  recordVisit.update(motionTime);
+  const tourState=recordVisit.phase!=='idle'?'record-'+recordVisit.phase:tour.update(motionTime,motion,pickup===null&&!routine.busy);
   if(tourState==='idle'){
    if(motion&&pickup===null)routine.update(motionTime);
    else {routine.reset();butler.userData.updateIdle(0,false);}
@@ -456,7 +472,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   pictureLight.intensity=displayIntensity*.65;
   shelfDiffuser.emissiveIntensity=blendLight(light,.46,1.15,0);
   // Tint only the illustrated cards; actual photographs retain their source colors.
-  blendColor(paperColor,paperColors,light);paperTints.forEach(material=>material.color.copy(paperColor));renderer.setClearColor(blendColor(backgroundColor,backgroundColors,light));luxury.update(light);lampLight.intensity=blendLight(light,.4,4.2,0);if(bulb)bulb.emissiveIntensity=blendLight(light,.4,1.5,0);renderer.render(scene,camera);
+  blendColor(paperColor,paperColors,light);paperTints.forEach(material=>material.color.copy(paperColor));renderer.setClearColor(blendColor(backgroundColor,backgroundColors,light));luxury.update(light,t);lampLight.intensity=blendLight(light,.4,4.2,0);if(bulb)bulb.emissiveIntensity=blendLight(light,.4,1.5,0);renderer.render(scene,camera);
  });
  return{activate:action,focus:(id:string|null)=>{if(id==='contact'&&roomMotionEnabled(state().motion,reduced.matches,!document.hidden))sound('ring');focus=id==='contact'?'butler':id;lastPointer=null;over=null;needsRender=needsHighlight=true;renderer.domElement.style.cursor='grab';hover(id);},look:(delta:number)=>{targetYaw=clampRoomYaw(targetYaw+delta);},reset:()=>{targetYaw=0;targetPitch=roomRestPitch;},dispose:()=>{disposed=true;unsubscribeRecords();musicRequest?.abort();clearInterval(musicTimer);window.removeEventListener('focus',refreshRecordVisibility);document.removeEventListener('visibilitychange',refreshRecordVisibility);clearInterval(statsTimer);window.removeEventListener(followerRatingsPreferenceEvent,refreshRatingPreference);window.removeEventListener('focus',refreshBoard);document.removeEventListener('visibilitychange',refreshBoard);renderer.setAnimationLoop(null);observer.disconnect();renderer.domElement.removeEventListener('pointerdown',press);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',release);renderer.domElement.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('pointercancel',cancel);renderer.domElement.removeEventListener('lostpointercapture',cancel);textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());scene.traverse(object=>{if(object instanceof T.InstancedMesh)object.dispose();});renderer.dispose();renderer.domElement.remove();}};
 }
