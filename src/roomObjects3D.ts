@@ -1,4 +1,4 @@
-import { bookcase } from './libraryShelves';
+import { ladderFrame, ladderTrack } from './ladderTrack';
 import * as T from 'three';
 
 type Resources={geometries:T.BufferGeometry[];materials:T.Material[];textures:T.Texture[]};
@@ -233,6 +233,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const head=ball(butlerHead,0,.34,0,.28,skin);head.scale.y=1.25;
  const hair=ball(butlerHead,0,.52,-.04,.28,silver);hair.scale.set(1,.65,.85);
  const eyes=[-.1,.1].map(x=>ball(butlerHead,x,.36,.252,.025,black));
+ eyes[0].name='butler-eye';
  const nose=ball(butlerHead,0,.27,.275,.045,skin);nose.scale.y=1.4;
  rod(butlerHead,v(-.08,.16,.25),v(.08,.16,.25),.012,dark);
  const radioShelf=group('idle-radio',0,.42,0);
@@ -351,7 +352,8 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   const step=Math.sin(time*(climb?.011:.012))*stride;
   for(let i=0;i<2;i++){
    const phase=(i===0?1:-1)*step;
-   arms[i].rotation.x=sliding?-.95+phase*.06:(climb?-1.72*stride:0)-phase*(climb?.55:.38);
+   if(sliding)poseArm(i,target.set(0,-.12+(i===0?-.16:.16),.58));
+   arms[i].rotation.x=sliding?0:(climb?-1.72*stride:0)-phase*(climb?.55:.38);
    arms[i].rotation.z=(i===0?-1:1)*(climb?.13*stride:0);
    knees[i].rotation.x=0;feet[i].parent!.rotation.x=0;
    legs[i].rotation.x=phase*(climb?.72:.46);
@@ -361,17 +363,19 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  };
  butler.userData.updateIdle(0,false);
  const lamp=group('lamp',.94,1.76,-2.54);cyl(lamp,0,-.49,0,.27,.32,.065,brass);cyl(lamp,0,-.14,0,.027,.04,.7,brass);const shadeMaterial=mat('#d6c49a');shadeMaterial.side=T.DoubleSide;mesh(lamp,new T.CylinderGeometry(.27,.49,.52,40,1,true),shadeMaterial,0,.37,0);for(const y of [.11,.63]){const rim=mesh(lamp,new T.TorusGeometry(y===.11?.49:.27,.015,8,40),brass,0,y,0);rim.rotation.x=Math.PI/2;}const glow=mat('#fff0c4');glow.emissive=new T.Color('#ffc679');glow.emissiveIntensity=1.5;ball(lamp,0,.29,0,.095,glow);rod(lamp,v(.13,.2,0),v(.13,-.03,0),.008,brass);ball(lamp,.13,-.045,0,.024,brass);lamp.userData.switchPosition=v(.13,-.045,0);lamp.userData.bulb=glow;
- const ladder=group('ladder',bookcase.ladderX,2.48,bookcase.ladderZ);
+ const parked=ladderFrame(ladderTrack.parked);
+ const ladder=group('ladder',parked.x,2.48,parked.z);
+ const rollerY=ladderTrack.height+ladderTrack.tubeRadius+ladderTrack.rollerRadius-ladder.position.y;
  const wheelRadius=.105,wheelY=-.02+wheelRadius-ladder.position.y;
- for(const x of [-.33,.33]){
+ for(const x of [-ladderTrack.halfSpan,ladderTrack.halfSpan]){
   const rail=box(ladder,x,0,0,.065,4.65,.12,walnut);rail.rotation.x=-.085;
   const strip=box(ladder,x,0,.07,.018,4.65,.012,brass);strip.rotation.x=rail.rotation.x;
   // The wheels rest on the floor beneath the parked ladder.
   const wheel=cyl(ladder,x,wheelY,.20,wheelRadius,wheelRadius,.07,black,24);wheel.rotation.x=Math.PI/2;wheel.name='ladder-wheel';
   const hub=cyl(ladder,x,wheelY,.20,.035,.035,.08,brass);hub.rotation.x=Math.PI/2;
   rod(ladder,v(x,wheelY,.20),v(x,-2.23,.19),.022,brass);
-  rod(ladder,v(x,2.22,-.18),v(x,2.925,-.23),.035,brass);
-  const roller=cyl(ladder,x,2.925,-.23,.075,.075,.084,brass);
+  rod(ladder,v(x,2.22,-.18),v(x,rollerY,ladderTrack.rollerZ),.035,brass);
+  const roller=cyl(ladder,x,rollerY,ladderTrack.rollerZ,ladderTrack.rollerRadius,ladderTrack.rollerRadius,.084,brass);
   roller.rotation.x=Math.PI/2;
   roller.name='ladder-track-roller';
  }

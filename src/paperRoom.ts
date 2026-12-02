@@ -9,7 +9,8 @@ import {roomLedger} from './roomLedger';
 import {followerCurve} from './followerHistory';
 import type {Stats} from './InstagramStats';
 import * as T from 'three';
-import { bookcase, buildLibraryShelves, shelfBays, shelfLevels, shelfPoint } from './libraryShelves';
+import { buildLadderRail, handlerAt, ladderPoint, ladderTrack } from './ladderTrack';
+import { buildLibraryShelves, shelfBays, shelfLevels, shelfPoint } from './libraryShelves';
 import { createButlerTour } from './butlerTour';
 import {createRoomObjects} from './roomObjects3D';
 import { addCurvedWall, addLuxuryDetails, ceilingHeight, createTurntable, fireplaceWall } from './luxuryRoom';
@@ -23,7 +24,7 @@ type State={motion:boolean;playing:boolean;soundEnabled?:boolean;lighting:string
 const svg=(body:string,w=320,h=240)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:string|null)=>void,activate:(id:string)=>void,sound:(effect:RoomSound)=>void=()=>{}){
  const renderer=new T.WebGLRenderer({antialias:true});renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor('#252d28');host.appendChild(renderer.domElement);
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.position.set(0,1.65,0);camera.rotation.order='YXZ';camera.rotation.x=roomRestPitch;
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.1,60);camera.rotation.order='YXZ';camera.rotation.x=roomRestPitch;
  const textures:T.Texture[]=[],materials:T.Material[]=[],geometries:T.BufferGeometry[]=[],paperTints:T.MeshBasicMaterial[]=[];
  let disposed=false,needsRender=true,needsPick=true,needsHighlight=true,sceneChanged=true;
  const refreshScene=()=>{needsRender=needsPick=needsHighlight=sceneChanged=true;};
@@ -121,6 +122,8 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  pictureLight.target.position.set(fireplaceWall.x,3.82,fireplaceWall.z+.46);
  scene.add(pictureLight,pictureLight.target);
  const modeled=createRoomObjects(scene,{geometries,materials,textures});
+ // Measure the standing pose once, before the butler starts moving.
+ camera.position.y=modeled.get('butler')!.getObjectByName('butler-eye')!.getWorldPosition(new T.Vector3()).y;
  function placeItem(item:T.Group,bay:number,across:number,forward:number){
   item.position.copy(shelfPoint(bay,across,item.position.y,forward));
   item.rotation.y+=shelfBays[bay].yaw;
@@ -242,15 +245,7 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  const notes=card('notes',svg('<text x="90" y="140" fill="#e4d3a4" font-size="90">&#9834;</text>'),0,1.2,0,1.2,.8);
  placeItem(notes,0,0,.17);
  notes.visible=false;
- const railZ=bookcase.ladderZ-.23,railY=5.29;
- const trackGeometry=new T.CylinderGeometry(.042,.042,bookcase.railEnd-bookcase.railStart,20);
- geometries.push(trackGeometry);
- const track=new T.Mesh(trackGeometry,brassTrim);track.rotation.z=Math.PI/2;
- track.position.set((bookcase.railEnd+bookcase.railStart)/2,railY,railZ);scene.add(track);
- for(const x of [bookcase.railStart,-2.8,bookcase.railEnd]){
-  box(x,railY,-4.18,.15,.14,.07,brassTrim);
-  box(x,railY,(railZ-4.18)/2,.075,.07,railZ+4.18,brassTrim);
- }
+ buildLadderRail(scene,geometries,brassTrim);
  let pickup:number|null=null;
 
  function photoInFrame(id:string,src:string,x:number,_y:number,w:number,h:number,_angle:number){
@@ -281,19 +276,21 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
  });
  const waypoint=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
  const floor=butler.position.y;
- const approach=2.31,aisle=-1.12,climbFace=Math.PI,ladderX=bookcase.ladderX,ladderZ=bookcase.ladderZ+.26;
+ const aisle=-1.12,{parked,exhibit}=ladderTrack;
+ const handlingPoint=(d:number)=>{const {across,forward}=handlerAt(d);return ladderPoint(d,across,floor,forward);};
+ const sideGripFace=Math.PI/2+handlerAt(exhibit).yaw;
+ const climbFace=-Math.PI/2;
  const tour=createButlerTour(butler,[
-  {point:waypoint(-.36,floor,-3.95),face:Math.PI/2},
-  {point:waypoint(ladderX+.59,floor,-3.95),face:Math.PI/2},
-  {point:waypoint(ladderX+.49,floor,ladderZ-.17),face:-Math.PI/2},
-  {point:waypoint(bookcase.exhibitX+.49,floor,ladderZ-.17),face:-Math.PI/2,slideTo:bookcase.exhibitX},
-  {point:waypoint(bookcase.exhibitX,floor,ladderZ),face:climbFace},
-  {point:waypoint(bookcase.exhibitX,floor+2.24,ladderZ-.17),face:climbFace,climb:true,pause:800,exhibit:shelfPoint(2,0,4.22,-.20)},
-  {point:waypoint(bookcase.exhibitX,floor,ladderZ),face:climbFace,climb:true},
-  {point:waypoint(bookcase.exhibitX+.49,floor,ladderZ-.17),face:-Math.PI/2},
-  {point:waypoint(ladderX+.49,floor,ladderZ-.17),face:-Math.PI/2,slideTo:ladderX},
-  {point:waypoint(approach,floor,aisle),face:-Math.PI/2},
-  {point:waypoint(-2.48,floor,aisle),face:-Math.PI/2},
+  {point:handlingPoint(parked),face:Math.PI/2},
+  {point:handlingPoint(exhibit),face:sideGripFace,slideTo:exhibit},
+  {point:ladderPoint(exhibit,-.72,floor,.61),face:climbFace},
+  {point:ladderPoint(exhibit,0,floor,.48),face:climbFace},
+  {point:ladderPoint(exhibit,0,floor+2.24,.27),face:climbFace,climb:true,pause:800,exhibit:shelfPoint(0,0,4.05,-.20)},
+  {point:ladderPoint(exhibit,0,floor,.48),face:climbFace,climb:true},
+  {point:ladderPoint(exhibit,-.72,floor,.61),face:Math.PI},
+  {point:handlingPoint(exhibit),face:sideGripFace},
+  {point:handlingPoint(parked),face:Math.PI/2,slideTo:parked},
+  {point:waypoint(-2.92,floor,-3.66),face:-Math.PI/2},
   ...([
    [2,.35,4.22], [2,-.33,2.48], [2,-.53,1.02],
    [1,.45,3.98], [1,.14,2.53], [1,-.34,2.64], [1,-.46,1.02],
@@ -304,10 +301,8 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
    pause:610,
    exhibit:shelfPoint(bay,across,height,-.10),
   })),
-  {point:waypoint(-2.30,floor,aisle),face:Math.PI/2},
-  {point:waypoint(approach,floor,aisle),face:Math.PI},
-  {point:waypoint(ladderX+.59,floor,-3.95),face:-Math.PI/2},
-  {point:waypoint(-.36,floor,-3.95),face:0},
+  {point:waypoint(-2.92,floor,aisle),face:Math.PI/2},
+  {point:waypoint(-2.92,floor,-3.66),face:Math.PI/2},
  ],butler.userData.updateWalk,modeled.get('ladder'));
  const recordVisit=createRecordVisit(butler,butler.userData as Rig,shelfPoint(0,0,floor,.42),shelfBays[0].yaw+Math.PI,turntable.grip,turntable.lid);
  const soundOn=()=>state().soundEnabled??state().playing;

@@ -2,7 +2,7 @@ import * as T from 'three';
 
 export const shelfCorner = { x: -5.36, z: -3.36, radius: 1.55 };
 export const shelfLevels = [.35, 1.95, 3.55, 5.15] as const;
-export const bookcase = { endX: 2.18, ladderX: 1.72, ladderZ: -3.52, exhibitX: -4.05, railStart: -5.26, railEnd: 2.16 };
+export const bookcase = { endX: 2.18 };
 const depth = .70;
 const bayWidth = 2.62;
 

@@ -1,7 +1,7 @@
 export type RoomView = { yaw: number; pitch: number };
 const radians = Math.PI / 180;
 const roomYawLimit = 72 * radians;
-export const roomRestPitch = 2 * radians;
+export const roomRestPitch = 0;
 
 export function clampRoomYaw(yaw: number) {
   return Math.max(-roomYawLimit, Math.min(roomYawLimit, yaw));
