@@ -4,6 +4,7 @@ import { musicAlbums, subscribeMusicAlbums, fetchMusicFeed, publishMusicAlbums }
 import type { RoomSound } from './audio';
 import {loadStats} from './InstagramStats';
 import {roomLedger} from './roomLedger';
+import {followerCurve} from './followerHistory';
 import type {Stats} from './InstagramStats';
 import * as T from 'three';
 import {createRoomObjects} from './roomObjects3D';
@@ -143,16 +144,34 @@ export function createPaperRoom(host:HTMLElement,state:()=>State,hover:(id:strin
   boardStats=stats;
   const data=roomLedger(stats);
   for(const child of [...graphLayer.children]){const geometry=(child as T.Mesh).geometry;geometry.dispose();const index=geometries.indexOf(geometry);if(index>=0)geometries.splice(index,1);graphLayer.remove(child);}
-  const strokes=(points:T.Vector3[],color:T.Material)=>{if(points.length<2)return;const path=new T.CurvePath<T.Vector3>();for(let i=1;i<points.length;i++)path.add(new T.LineCurve3(points[i-1],points[i]));const geometry=new T.TubeGeometry(path,Math.max(2,points.length*2),.009,5,false);geometries.push(geometry);graphLayer.add(new T.Mesh(geometry,color));};
+  const drawPath=(path:T.CurvePath<T.Vector3>,color:T.Material)=>{
+   if(!path.curves.length)return;
+   const geometry=new T.TubeGeometry(path,Math.max(2,path.curves.length*4),.009,5,false);
+   geometries.push(geometry);graphLayer.add(new T.Mesh(geometry,color));
+  };
+  const strokes=(points:T.Vector3[],color:T.Material)=>{const path=new T.CurvePath<T.Vector3>();for(let i=1;i<points.length;i++)path.add(new T.LineCurve3(points[i-1],points[i]));drawPath(path,color);};
   data.rows.forEach((row,index)=>{
    const floor=.11-index*.38;
    strokes([new T.Vector3(-.87,floor,0),new T.Vector3(.87,floor,0)],exportInk);
    if(!row.points.length)return;
    const first=Date.parse(row.points[0].date),span=Math.max(1,Date.parse(row.points.at(-1)!.date)-first),max=Math.max(1,...row.points.map(point=>point.count));
-   let segment:T.Vector3[]=[],previousExport:boolean|undefined;
+   const vertex=(time:number,count:number)=>new T.Vector3(-.87+(time-first)/span*1.74,floor+count/max*.19,0);
+   if(row.label==='Followers'){
+    const estimate=new T.CurvePath<T.Vector3>(),recorded=new T.CurvePath<T.Vector3>();
+    for(const part of followerCurve(row.points)){
+     const step=(part.end-part.start)/3;
+     const path=part.from.source==='export'?estimate:recorded;
+     path.add(new T.CubicBezierCurve3(
+      vertex(part.start,part.from.count),vertex(part.start+step,part.control1),
+      vertex(part.end-step,part.control2),vertex(part.end,part.point.count),
+     ));
+    }
+    drawPath(estimate,exportInk);
+    drawPath(recorded,graphInk);
+    return;
+   }
    const sample=row.points.filter((_,i)=>i===0||i===row.points.length-1||i%Math.max(1,Math.floor(row.points.length/40))===0);
-   sample.forEach(point=>{const isExport='source' in point&&point.source==='export';if(previousExport!==undefined&&isExport!==previousExport){strokes(segment,previousExport?exportInk:graphInk);segment=[];}segment.push(new T.Vector3(-.87+(Date.parse(point.date)-first)/span*1.74,floor+point.count/max*.19,0));previousExport=isExport;});
-   strokes(segment,previousExport?exportInk:graphInk);
+   strokes(sample.map(point=>vertex(Date.parse(point.date),point.count)),graphInk);
   });
   const labels=data.rows.map((row,index)=>{const label=row.label==='Followers'?`Follows${row.archived?'':' · live'}`:`${row.label} · ${row.archived?'dated archive':'current archive'}`;return `<text x="27" y="${64+index*64}" fill="#34443e" font-size="13">${label}</text><text x="293" y="${64+index*64}" fill="#34443e" text-anchor="end" font-size="15">${row.count.toLocaleString()}</text>`;}).join('');
   const old=boardMaterial.map;boardMaterial.map=texture(svg(`<rect x="8" y="8" width="304" height="224" fill="#ded3b5" stroke="#8b6945" stroke-width="12"/><text x="27" y="33" fill="#34443e" font-family="serif" font-size="17">THE SOCIAL LEDGER</text>${labels}`));

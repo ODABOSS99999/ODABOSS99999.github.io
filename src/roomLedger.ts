@@ -17,7 +17,7 @@ export function roomLedger(stats?:Stats){
   live:!!stats,followers:stats?.followers??saved.followers,posts:stats?.posts??saved.posts,
   rows:[
    {label:'Posts',count:postPoints.at(-1)?.count??0,archived:!current,points:postPoints},
-   {label:'Followers',count:stats?.followers??saved.followers,archived:!stats,points:combinedFollowerHistory(new Date().toISOString(),exported.points,followerTotals,stats?.checkedAt)},
+   {label:'Followers',count:stats?.followers??saved.followers,archived:!stats,points:combinedFollowerHistory(new Date().toISOString(),exported,followerTotals,stats?.checkedAt)},
    {label:'Partnerships',count:collaborations.length,archived:!current,points:cumulativePosts(collaborations)},
   ],
  };

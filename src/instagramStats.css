@@ -43,3 +43,39 @@
  .instagram-stats .ledger-metrics button:last-child span{max-width:65%}
 }
 @media(max-width:340px){.instagram-stats .ledger-top{flex-wrap:wrap}.instagram-stats .ledger-top>div{flex:1 0 100%}.instagram-stats .ledger-top .gui-exit{margin-left:auto}}
+.instagram-stats .ledger-follower-chart svg{
+ height:auto;
+ min-height:0;
+ max-height:none;
+ cursor:crosshair;
+ touch-action:pan-y;
+}
+.ledger-estimate-line{color:#85623d}
+.ledger-date-guide{stroke:currentColor;stroke-width:1;opacity:.55;vector-effect:non-scaling-stroke}
+.ledger-date-range .ledger-scrubber{
+ --thumb-size:14px;
+ appearance:none;
+ display:block;
+ box-sizing:border-box;
+ width:calc(100% + var(--thumb-size));
+ margin:6px calc(var(--thumb-size) * -.5);
+ padding:0;
+ background:linear-gradient(#92734880,#92734880) center / calc(100% - var(--thumb-size)) 2px no-repeat;
+}
+.ledger-date-range .ledger-scrubber::-webkit-slider-runnable-track{height:var(--thumb-size)}
+.ledger-date-range .ledger-scrubber::-webkit-slider-thumb{
+ appearance:none;
+ width:var(--thumb-size);
+ height:var(--thumb-size);
+ border:0;
+ border-radius:50%;
+ background:#654c2b;
+}
+.ledger-date-range .ledger-scrubber::-moz-range-thumb{
+ width:var(--thumb-size);
+ height:var(--thumb-size);
+ border:0;
+ border-radius:50%;
+ background:#654c2b;
+}
+@media(max-width:540px){.instagram-stats .ledger-follower-chart svg text{font-size:16px}}

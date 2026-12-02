@@ -31,10 +31,10 @@ manifest and optimized photographs belong in `public/instagram/`.
 `python scripts/instagram-export-followers.py` reads the private HTML exports and
 writes only anonymous monthly aggregates to `public/instagram/export-follower-history.json`.
 The 4,057 follow-date records describe when accounts present in the export followed;
-they exclude absent/unfollowed accounts and must not be described as historical
-profile totals. The ledger combines this series with verified dated totals on one timeline.
-Export history uses dashed segments, measured totals use solid segments, and
-the source boundary is left unconnected to avoid implying a measured jump.
+they exclude absent/unfollowed accounts. The ledger estimates earlier profile
+totals by scaling the cumulative month-end counts by the ratio of the first
+recorded total to the exported cohort size. The chart marks estimates with ≈,
+and measured totals take over from the first recorded date.
 The export also supplies the July 19-October 16 audience period: 1,038 follows,
 558 unfollows, and +480 net. No individual follower identities are published.
 
