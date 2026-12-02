@@ -38,7 +38,7 @@ export default function SeatedRoom(props:Props){
   if(id==='recommendations'){setLetterOpen(true);return;}
   if(id==='stats'){setStatsOpen(true);return;}
   if(id==='lamp'){latest.current.toggleLamp();return;}
-  if(id==='ladder'){api.current?.activate(id);return;}
+  if(id==='ladder'){api.current?.activate(id);objectsTrigger.current?.focus({preventScroll:true});return;}
   latest.current.navigate(id as SectionId);
  }
  useEffect(()=>{
