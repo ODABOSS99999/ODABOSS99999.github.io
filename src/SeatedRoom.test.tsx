@@ -16,8 +16,9 @@ it('returns restored focus to Explore without revealing the closed page list', a
   expect(screen.getByText('Click a piece to open its collection · drag to look around')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Reset room view' }).textContent).toBe('Reset view');
   const clock=screen.getByRole('time',{name:'Current local time'});
-  expect(clock.textContent).toBe(new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date()));
-  expect(Number.isNaN(Date.parse(clock.getAttribute('datetime')||''))).toBe(false);
+  const timestamp=Date.parse(clock.getAttribute('datetime')||'');
+  expect(Math.abs(Date.now()-timestamp)).toBeLessThan(60_000);
+  expect(clock.textContent).toBe(new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(timestamp));
   const trigger = screen.getByRole('button', { name: 'Explore' });
   const contact = container.querySelector<HTMLButtonElement>('#object-contact')!;
   act(() => contact.focus());
