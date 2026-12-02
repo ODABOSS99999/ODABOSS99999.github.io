@@ -22,19 +22,20 @@ it('eases room turns toward their target and respects reduced motion', () => {
   expect(advanceRoomView(current, target, 1 / 60, false)).toEqual(target);
 });
 
-it('frames the collections from closer to the chair on desktop and mobile', () => {
+it('frames both side-wall features from the starting view on desktop and mobile', () => {
   const desktopAspect = 1440 / 900;
   const phoneAspect = 390 / 734;
   const desktop = getRoomCameraFraming(desktopAspect);
   const phone = getRoomCameraFraming(phoneAspect);
   const horizontal = 2 * Math.atan(Math.tan(desktop.fov * Math.PI / 360) * desktopAspect);
-  expect(horizontal * 180 / Math.PI).toBeCloseTo(86);
+  expect(horizontal * 180 / Math.PI).toBeCloseTo(104);
   expect(phone.fov).toBeGreaterThan(desktop.fov);
-  expect(phone.fov).toBeLessThanOrEqual(84);
+  expect(phone.fov).toBeLessThanOrEqual(107);
   expect(phone.z).toBeGreaterThan(desktop.z);
-  expect(desktop.z).toBeLessThan(6);
-  expect(phone.z).toBeLessThan(9);
-  expect((phone.z + 2.95) * Math.tan(phone.fov * Math.PI / 360) * phoneAspect).toBeGreaterThan(4.65);
+  for(const [aspect,view] of [[desktopAspect,desktop],[phoneAspect,phone]] as const){
+    expect((view.z-1.5)*Math.tan(view.fov*Math.PI/360)*aspect).toBeGreaterThan(6.85);
+  }
+  expect(phone.z).toBeLessThan(13);
 });
 
 it('animates only when site motion is enabled, motion is not reduced, and the page is visible', () => {

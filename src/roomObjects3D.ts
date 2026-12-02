@@ -1,3 +1,4 @@
+import { bookcase } from './libraryShelves';
 import * as T from 'three';
 
 type Resources={geometries:T.BufferGeometry[];materials:T.Material[];textures:T.Texture[]};
@@ -178,15 +179,20 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  for(let i=0;i<3;i++)box(game,.02+i*.038,.235+(i%2)*.018,.147,.018,.018,.004,pixel);
  const power=box(device,-.205,.18,.13,.014,.014,.008,red);power.name='handheld-power';
  engineering.userData.updateScreen=(time:number,motion:boolean)=>{const step=motion?Math.floor(time/350)%8:0;player.position.x=-.08+step*.021;player.position.y=.16+(motion&&step%4===2?.025:0);};
- const phone=group('contact',5.8,1.7,-3.55);rounded(phone,0,-.27,0,1,.29,.63,dark,.12);const dial=cyl(phone,0,-.08,.1,.25,.25,.045,brass,40);dial.rotation.x=.28;for(let i=0;i<10;i++){const a=i*Math.PI/5;cyl(phone,Math.sin(a)*.18,-.047,.1+Math.cos(a)*.18,.038,.038,.013,black,12);}for(const x of [-.37,.37])cyl(phone,x,.02,-.12,.045,.065,.3,brass);
- const receiver=group('receiver',5.8,1.7,-3.55);rod(receiver,v(-.35,.21,-.12),v(.35,.21,-.12),.075,dark);for(const x of [-.4,.4]){const ear=ball(receiver,x,.12,-.12,.145,dark);ear.scale.set(1,1,.9);cyl(receiver,x,.005,-.12,.12,.13,.04,brass);}const cordPoints=Array.from({length:81},(_,i)=>v(.45+.04*Math.sin(i*.9),.1-i*.008,-.1+.04*Math.cos(i*.9)));mesh(phone,new T.TubeGeometry(new T.CatmullRomCurve3(cordPoints),100,.016,6,false),black);
- const butler=group('butler',3.85,2.03,-2.95);
+ const phone=group('contact',-1.44,1.51,-2.34);rounded(phone,0,-.27,0,1,.29,.63,dark,.12);const dial=cyl(phone,0,-.08,.1,.25,.25,.045,brass,40);dial.rotation.x=.28;for(let i=0;i<10;i++){const a=i*Math.PI/5;cyl(phone,Math.sin(a)*.18,-.047,.1+Math.cos(a)*.18,.038,.038,.013,black,12);}for(const x of [-.37,.37])cyl(phone,x,.02,-.12,.045,.065,.3,brass);
+ const receiver=group('receiver',-1.44,1.51,-2.34);rod(receiver,v(-.35,.21,-.12),v(.35,.21,-.12),.075,dark);for(const x of [-.4,.4]){const ear=ball(receiver,x,.12,-.12,.145,dark);ear.scale.set(1,1,.9);cyl(receiver,x,.005,-.12,.12,.13,.04,brass);}const cordPoints=Array.from({length:81},(_,i)=>v(.45+.04*Math.sin(i*.9),.1-i*.008,-.1+.04*Math.cos(i*.9)));mesh(phone,new T.TubeGeometry(new T.CatmullRomCurve3(cordPoints),100,.016,6,false),black);
+ const butler=group('butler',-.36,1.76,-3.56);
  const upperBody=new T.Group();upperBody.name='butler-idle-body';butler.add(upperBody);
  const torso=cyl(upperBody,0,-.35,0,.33,.44,1.22,dark);torso.scale.z=.65;
  const shirt=box(upperBody,0,-.24,.266,.29,.73,.03,ivory);shirt.rotation.x=-.11;
+ const arms:T.Group[]=[],legs:T.Group[]=[];
  for(const x of [-1,1]){
-  rod(upperBody,v(x*.31,.1,0),v(x*.49,-.65,.12),.115,dark);
-  ball(upperBody,x*.49,-.68,.12,.12,ivory);
+  const arm=new T.Group();arm.name=x===1?'butler-wave-arm':'butler-left-arm';arm.position.set(x*.31,.10,0);upperBody.add(arm);arms.push(arm);
+  rod(arm,v(0,0,0),v(x*.18,-.75,.12),.115,dark);
+  ball(arm,x*.18,-.78,.12,.12,ivory);
+  const leg=new T.Group();leg.position.set(x*.21,-.77,0);butler.add(leg);legs.push(leg);
+  rod(leg,v(0,0,0),v(0,-.86,0),.125,dark);
+  rounded(leg,0,-.906,.075,.24,.14,.38,black,.045);
   const bow=mesh(upperBody,new T.ConeGeometry(.1,.15,3),red,x*.073,.02,.28);bow.rotation.z=x*Math.PI/2;
  }
  cyl(upperBody,0,.32,0,.115,.13,.24,skin);
@@ -199,20 +205,31 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  butler.userData.updateIdle=(time:number,motion:boolean)=>{
   const t=motion?time/1000:0;
   const breath=(1-Math.cos(t*1.65))/2;
-  upperBody.position.y=.023*breath;
-  upperBody.scale.z=1+.018*breath;
-  upperBody.rotation.z=Math.sin(t*.66)*.014;
-  const glance=Math.sin(t*.48)**3;
-  butlerHead.rotation.y=glance*.15;
-  butlerHead.rotation.x=Math.sin(t*.71)*.035;
+  const shift=Math.sin(t*1.04);
+  const waveTime=T.MathUtils.clamp(((t%8.4)-.75)/2.25,0,1);
+  const wave=Math.sin(waveTime*Math.PI)**1.5;
+  upperBody.position.set(.085*shift,.047*breath,0);
+  upperBody.scale.z=1+.035*breath;
+  upperBody.rotation.z=.065*shift;
+  butlerHead.rotation.y=.30*Math.sin(t*.78)+.22*wave;
+  butlerHead.rotation.x=.075*Math.sin(t*1.38)+.14*wave;
+  arms[1].rotation.x=-2.02*wave;
+  arms[1].rotation.z=(-.38+.34*Math.sin(t*15))*wave;
   const blink=Math.max(0,1-Math.abs((t%5.7)-2.7)/.105);
   for(const eye of eyes)eye.scale.y=1-.94*blink;
  };
- const lamp=group('lamp',5.03,1.8,-1.95);cyl(lamp,0,-.49,0,.27,.32,.065,brass);cyl(lamp,0,-.14,0,.027,.04,.7,brass);const shadeMaterial=mat('#d6c49a');shadeMaterial.side=T.DoubleSide;mesh(lamp,new T.CylinderGeometry(.27,.49,.52,40,1,true),shadeMaterial,0,.37,0);for(const y of [.11,.63]){const rim=mesh(lamp,new T.TorusGeometry(y===.11?.49:.27,.015,8,40),brass,0,y,0);rim.rotation.x=Math.PI/2;}const glow=mat('#fff0c4');glow.emissive=new T.Color('#ffc679');glow.emissiveIntensity=1.5;ball(lamp,0,.29,0,.095,glow);rod(lamp,v(.13,.2,0),v(.13,-.03,0),.008,brass);ball(lamp,.13,-.045,0,.024,brass);lamp.userData.switchPosition=v(.13,-.045,0);lamp.userData.bulb=glow;
- // The table stays in place when the lamp reacts to hover or selection.
- const table=new T.Group();scene.add(table);table.position.set(5.03,0,-1.95);cyl(table,0,1.22,0,.39,.39,.12,walnut,40);cyl(table,0,1.285,0,.38,.38,.015,brass,40);cyl(table,0,.67,0,.075,.12,1.05,walnut);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;rod(table,v(0,.29,0),v(Math.cos(a)*.33,.08,Math.sin(a)*.33),.06,walnut);}
- const ladder=group('ladder',-6.31,2.48,-2.52);
- ladder.rotation.y=Math.PI/2;
+ butler.userData.updateWalk=(time:number,stride:number,climb:boolean)=>{
+  const step=Math.sin(time*(climb?.011:.012))*stride;
+  for(let i=0;i<2;i++){
+   const phase=(i===0?1:-1)*step;
+   arms[i].rotation.x=(climb?-1.72*stride:0)-phase*(climb?.55:.38);
+   arms[i].rotation.z=(i===0?-1:1)*(climb?.13*stride:0);
+   legs[i].rotation.x=phase*(climb?.72:.46);
+   legs[i].position.y=-.77+Math.max(0,phase)*(climb?.24:.06);
+  }
+ };
+ const lamp=group('lamp',.94,1.76,-2.54);cyl(lamp,0,-.49,0,.27,.32,.065,brass);cyl(lamp,0,-.14,0,.027,.04,.7,brass);const shadeMaterial=mat('#d6c49a');shadeMaterial.side=T.DoubleSide;mesh(lamp,new T.CylinderGeometry(.27,.49,.52,40,1,true),shadeMaterial,0,.37,0);for(const y of [.11,.63]){const rim=mesh(lamp,new T.TorusGeometry(y===.11?.49:.27,.015,8,40),brass,0,y,0);rim.rotation.x=Math.PI/2;}const glow=mat('#fff0c4');glow.emissive=new T.Color('#ffc679');glow.emissiveIntensity=1.5;ball(lamp,0,.29,0,.095,glow);rod(lamp,v(.13,.2,0),v(.13,-.03,0),.008,brass);ball(lamp,.13,-.045,0,.024,brass);lamp.userData.switchPosition=v(.13,-.045,0);lamp.userData.bulb=glow;
+ const ladder=group('ladder',bookcase.ladderX,2.48,bookcase.ladderZ);
  const wheelRadius=.105,wheelY=-.02+wheelRadius-ladder.position.y;
  for(const x of [-.33,.33]){
   const rail=box(ladder,x,0,0,.065,4.65,.12,walnut);rail.rotation.x=-.085;

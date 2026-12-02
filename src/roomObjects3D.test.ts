@@ -4,20 +4,20 @@ import {createRoomObjects} from './roomObjects3D';
 import {createFireplace} from './Fireplace';
 const setup=()=>createRoomObjects(new T.Scene(),{geometries:[],materials:[],textures:[]});
 describe('shelf models',()=>{
- it('parks the ladder flat against the left return, clear of the display and opposite the hearth',()=>{
+ it('parks the ladder at the right bookcase, clear of the fireplace',()=>{
   const scene=new T.Scene(),resources={geometries:[],materials:[],textures:[]};
   const ladder=createRoomObjects(scene,resources).get('ladder')!,fireplace=createFireplace(scene,resources).body;
   const wheels=ladder.children.filter(child=>child.name==='ladder-wheel');
   expect(wheels).toHaveLength(2);
   const ladderBounds=new T.Box3().setFromObject(ladder);
   const hearthBounds=new T.Box3().setFromObject(fireplace);
-  expect(ladderBounds.max.x).toBeLessThan(-5.6);
-  expect(ladderBounds.min.z).toBeGreaterThan(-3);
+  expect(ladderBounds.min.x).toBeGreaterThan(5.2);
+  expect(ladderBounds.max.z).toBeLessThan(hearthBounds.min.z);
   expect(hearthBounds.min.x).toBeGreaterThan(5.6);
   for(const wheel of wheels){
    expect(new T.Box3().setFromObject(wheel).min.y).toBeCloseTo(-.02,6);
    const axle=new T.Vector3(0,1,0).applyQuaternion(wheel.getWorldQuaternion(new T.Quaternion()));
-   expect(Math.abs(axle.x)).toBeCloseTo(1,6);
+   expect(Math.abs(axle.z)).toBeCloseTo(1,6);
   }
  });
  it('mounts square pixelated item frames flush to the wall without easels',()=>{
@@ -40,6 +40,9 @@ describe('shelf models',()=>{
   const butler=setup().get('butler')!,head=butler.getObjectByName('butler-idle-head')!;
   const update=butler.userData.updateIdle as (time:number,motion:boolean)=>void;
   const body=butler.getObjectByName('butler-idle-body')!;
+  const arm=butler.getObjectByName('butler-wave-arm')!;
+  update(1850,true);
+  expect(arm.rotation.x).toBeLessThan(-1.5);
   update(4000,true);
   expect(body.position.y).toBeGreaterThan(0);
   expect(head.rotation.y).not.toBe(0);
@@ -49,6 +52,7 @@ describe('shelf models',()=>{
   expect(head.rotation.y).toBe(0);
   expect(body.position.y).toBe(0);
   expect(body.rotation.z).toBe(0);
+  expect(Math.abs(arm.rotation.x)).toBe(0);
  });
  it('shows a lit pixel game and freezes it for reduced motion',()=>{
   const engineering=setup().get('engineering')!,screen=engineering.getObjectByName('handheld-screen') as T.Mesh,player=engineering.getObjectByName('handheld-player')!;

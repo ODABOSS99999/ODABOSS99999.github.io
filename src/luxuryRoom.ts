@@ -81,7 +81,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  }
  const backStart=corner.x+corner.r, leftStart=corner.z+corner.r;
  const backCenter=(backStart+6.9)/2,leftCenter=(leftStart+12.96)/2;
- wainscot(6.9-backStart,backCenter,-4.84,0,[backStart-backCenter,1.95-backCenter]);
+ wainscot(6.9-backStart,backCenter,-4.84,0,[backStart-backCenter,-2.74-backCenter]);
  wainscot(13.8,0,12.84,Math.PI);
  wainscot(12.96-leftStart,-6.84,leftCenter,Math.PI/2);
  wainscot(17.84,6.84,4.08,-Math.PI/2,[fireplaceWall.z-5.36,fireplaceWall.z-2.8]);
@@ -94,6 +94,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
   geometry.rotateX(Math.PI/2);
   mesh(geometry,m,0,y+height/2,0);
  }
+ const windowStart=scene.children.length;
  // Minecraft-inspired night sky, built from crisp square geometry.
  const sky=new T.MeshBasicMaterial({color:'#101a39'});materials.push(sky);
  box(4.3,4.12,-4.71,3.45,2.16,.1,walnut);box(4.3,4.12,-4.64,3.2,1.94,.035,sky);
@@ -113,6 +114,7 @@ export function addLuxuryDetails(scene:T.Scene,resources:RoomResources){
  for(const x of [2.7,4.3,5.9])box(x,4.12,-4.51,.065,2,.07,gold);box(4.3,4.12,-4.5,3.2,.065,.07,gold);
  box(4.3,5.32,-4.35,3.8,.065,.08,gold);
  const drapes=[new T.Group(),new T.Group()];drapes.forEach((g,i)=>{scene.add(g);g.position.set(i?6.04:2.56,4.02,-4.34);for(let j=0;j<8;j++){const fold=mesh(new T.CylinderGeometry(.075,.09,2.48,8),velvet,(i?-1:1)*j*.075,0,Math.sin(j)*.035,g);fold.scale.z=.7;}});
+ for(const part of scene.children.slice(windowStart))part.position.x-=4.60;
  const daySky=new T.Color('#1b2c50'),nightSky=new T.Color('#080d20');
  // Ornamental rug border and central woven medallion.
  for(const x of [-3.15,3.15])box(x,.035,4,.04,.006,10.3,thread);
