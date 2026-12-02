@@ -26,4 +26,19 @@ describe('stable room hover targets',()=>{
    expect(pickRoomItem(ray,scene,items)).toBeNull();blocker.visible=false;
    expect(pickRoomItem(ray,scene,items)?.id).toBe('about');group.visible=false;expect(pickRoomItem(ray,scene,items)).toBeNull();
   });
+  it('picks the visible piece of a shared destination and treats its stand as furniture',()=>{
+   const scene=new T.Scene(),display=new T.Group(),left=new T.Group(),right=new T.Group();
+   const material=new T.MeshBasicMaterial({map:new T.CanvasTexture(document.createElement('canvas'))});
+   const geometry=new T.PlaneGeometry();
+   left.add(new T.Mesh(geometry,material));right.add(new T.Mesh(geometry,material));
+   left.position.x=-1;right.position.x=1;
+   display.add(left,right,new T.Mesh(geometry,material));scene.add(display);scene.updateMatrixWorld(true);
+   display.userData.highlightObjects=[left,right];
+   const items=new Map([['engineering',display]]),ray=new T.Raycaster(new T.Vector3(1,0,2),new T.Vector3(0,0,-1));
+   expect(pickRoomItem(ray,scene,items)).toEqual({id:'engineering',part:right});
+   ray.ray.origin.x=-1;
+   expect(pickRoomItem(ray,scene,items)).toEqual({id:'engineering',part:left});
+   ray.ray.origin.x=0;
+   expect(pickRoomItem(ray,scene,items)).toBeNull();
+  });
  });

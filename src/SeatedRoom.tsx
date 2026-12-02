@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { owner, destinations } from './content';
 import type { SectionId } from './content';
 import type { createPaperRoom } from './paperRoom';
-type Props={soundEffect?:(effect:'ring'|'pickup'|'whoosh')=>void;navigate:(id:SectionId)=>void;toggleLamp:()=>void;toggleAudio:()=>void;openIndex:()=>void;playing:boolean;soundEnabled?:boolean;motion:boolean;lighting?:string};
+type Props={soundEffect?:(effect:'ring'|'pickup'|'whoosh')=>void;navigate:(id:SectionId)=>void;toggleLamp:()=>void;toggleAudio:()=>void;openIndex:()=>void;playing:boolean;soundEnabled?:boolean;motion:boolean;lighting?:string;covered?:boolean};
 const localTimeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 export default function SeatedRoom(props:Props){
  const host=useRef<HTMLDivElement>(null),api=useRef<ReturnType<typeof createPaperRoom>|null>(null),latest=useRef(props);latest.current=props;

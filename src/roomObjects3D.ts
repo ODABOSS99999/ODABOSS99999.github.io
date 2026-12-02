@@ -16,6 +16,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
  function group(id:string,x:number,y:number,z:number){const g=new T.Group();g.userData.id=id;g.position.set(x,y,z);scene.add(g);items.set(id,g);return g;}
  function rounded(g:T.Object3D,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material,r=.055){const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return mesh(g,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.015,bevelThickness:.015,curveSegments:5}),m,x,y,z-d/2);}
+ const pixelBox=new T.BoxGeometry();resources.geometries.push(pixelBox);
  function frame(g:T.Object3D,x:number,bottom:number,w:number,h:number){
   // Square, sixteen-pixel wooden rim and recessed backing, fixed flat to the wall.
   const size=Math.max(w,h)+.14,pixel=size/16;
@@ -25,12 +26,24 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
   box(f,0,0,-.045,size,size,.09,edge);
   box(f,0,0,.008,size-2*pixel,size-2*pixel,.025,leather);
   const pixelOak=['#c49a5e','#a77b43','#896033','#b98b50','#c49a5e','#896033','#a77b43','#c49a5e'].map(color=>mat(color));
+  const pixelsByMaterial=new Map<T.Material,T.Vector2[]>();
+  const addPixel=(color:T.Material,x:number,y:number)=>{
+   const pixels=pixelsByMaterial.get(color)??[];pixels.push(new T.Vector2(x,y));pixelsByMaterial.set(color,pixels);
+  };
   for(let i=0;i<16;i++){
    const color=pixelOak[i%pixelOak.length];
    for(const side of [-1,1]){
-    box(f,-size/2+pixel*(i+.5),side*(size/2-pixel/2),.093,pixel*.94,pixel*.94,.012,color).name='item-frame-pixel';
-    box(f,side*(size/2-pixel/2),-size/2+pixel*(i+.5),.093,pixel*.94,pixel*.94,.012,i%3?color:lightOak).name='item-frame-pixel';
+    const along=-size/2+pixel*(i+.5),across=side*(size/2-pixel/2);
+    addPixel(color,along,across);
+    addPixel(i%3?color:lightOak,across,along);
    }
+  }
+  const pixelMatrix=new T.Matrix4().makeScale(pixel*.94,pixel*.94,.012);
+  for(const [color,positions] of pixelsByMaterial){
+   const pixels=new T.InstancedMesh(pixelBox,color,positions.length);
+   pixels.name='item-frame-pixels';
+   positions.forEach(({x,y},i)=>pixels.setMatrixAt(i,pixelMatrix.setPosition(x,y,.093)));
+   f.add(pixels);
   }
   for(const side of [-1,1]){
    box(f,side*(size-pixel)/2,0,.035,pixel,size,.10,oak);
@@ -113,6 +126,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  frame(books,0,0,.93,.93);
  const favorites=group('favorites',-.17,2.02,-4.84);
  frame(favorites,-.4,0,.601,.7);frame(favorites,.4,0,.538,.49);
+ favorites.userData.highlightObjects=[...favorites.children];
  // A printed front page: clean column gutters and a quiet center fold.
  const news=group('published',-5.02,2.61,-3.98);news.rotation.set(-.1,0,-.025);
  for(let page=3;page>=0;page--)box(news,page*.007,-.07-page*.005,-page*.009,1.53,1.12,.012,page%2?ivory:paper);
@@ -152,6 +166,7 @@ export function createRoomObjects(scene:T.Scene,resources:Resources){
  for(let i=0;i<3;i++){const fin=box(rocket,Math.cos(i*2.094)*.18,-.36,Math.sin(i*2.094)*.18,.12,.36,.19,red);fin.rotation.y=-i*2.094;fin.rotation.z=i===0?-.3:0;}
  const port=cyl(rocket,0,.12,.173,.09,.09,.025,brass);port.rotation.x=Math.PI/2;const window=cyl(rocket,0,.12,.19,.064,.064,.015,glass);window.rotation.x=Math.PI/2;
  const device=new T.Group();device.name='handheld-body';engineering.add(device);device.position.set(.43,-.07,.02);device.rotation.z=-.06;rounded(device,0,0,0,.58,.98,.18,ivory);rounded(device,0,.18,.107,.46,.36,.025,dark,.025);box(device,0,.18,.127,.32,.23,.015,green);box(device,-.14,-.19,.13,.19,.055,.025,black);box(device,-.14,-.19,.13,.055,.19,.025,black);for(const [x,y] of [[.14,-.17],[.22,-.27]]){const b=cyl(device,x,y,.14,.045,.045,.028,red);b.rotation.x=Math.PI/2;}for(let i=0;i<4;i++)box(device,.1+i*.035,-.39,.12,.015,.09,.01,dark);
+ engineering.userData.highlightObjects=[rocket,device];
  // A readable lit LCD with a tiny moving pixel scene, rather than a blank slab.
  const lcd=new T.MeshBasicMaterial({color:'#9eae6a'}),pixel=new T.MeshBasicMaterial({color:'#344d37'});resources.materials.push(lcd,pixel);
  const screen=box(device,0,.18,.14,.32,.23,.006,lcd);screen.name='handheld-screen';

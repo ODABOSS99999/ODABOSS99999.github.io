@@ -24,8 +24,16 @@ export function pickRoomItem(ray:T.Raycaster,scene:T.Scene,items:Map<string,T.Gr
   const material=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex??0]:hit.object.material;
   if(!material.visible||(material.transparent&&material.opacity<.2))continue;
   const surface=material as T.MeshBasicMaterial;
-  if(!opaqueAt(surface.map||undefined,hit.uv))continue;
-  for(let node:T.Object3D|null=hit.object;node;node=node.parent){const id=owners.get(node);if(id)return{id,x:hit.point.x};}
+  if((material.transparent||material.alphaTest>0)&&!opaqueAt(surface.map||undefined,hit.uv))continue;
+  for(let node:T.Object3D|null=hit.object;node;node=node.parent){
+   const id=owners.get(node);if(!id)continue;
+   const parts=node.userData.highlightObjects as T.Object3D[]|undefined;
+   if(!parts)return{id,part:node};
+   for(let part:T.Object3D|null=hit.object;part&&part!==node;part=part.parent){
+    if(parts.includes(part))return{id,part};
+   }
+   return null;
+  }
   return null;
  }
  return null;

@@ -25,12 +25,13 @@ describe('shelf models',()=>{
   for(const [id,height] of [['about',3.62],['favorites',2.02]] as const){
    const group=items.get(id)!;group.updateWorldMatrix(true,true);
    for(const mount of group.userData.photoMounts as T.Group[]){
-    const bounds=new T.Box3().setFromObject(mount),pixels:T.Object3D[]=[];
-    mount.traverse(child=>{if(child.name==='item-frame-pixel')pixels.push(child);});
+    const bounds=new T.Box3().setFromObject(mount);
+    const pixelBatches=mount.children.filter(child=>child instanceof T.InstancedMesh&&child.name==='item-frame-pixels');
     expect(bounds.min.y).toBeCloseTo(height,6);
     expect(bounds.min.z).toBeCloseTo(-4.91,3);
     expect(mount.name).toBe('item-frame-face');
-    expect(pixels.length).toBeGreaterThan(32);
+    expect(pixelBatches.reduce((count,batch)=>count+(batch as T.InstancedMesh).count,0)).toBe(64);
+    expect(pixelBatches.length).toBeLessThan(16);
     expect(mount.getObjectByName('easel')).toBeUndefined();
    }
   }
