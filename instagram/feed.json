@@ -1,8 +1,32 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-02T13:56:27.329Z",
+  "fetchedAt": "2026-12-03T16:39:39.100Z",
   "posts": [
+    {
+      "id": "18225961657357676",
+      "caption": "Really like how these photos turned out, was originally planning on posting them one at a time but we ball.",
+      "permalink": "https://www.instagram.com/p/DgfSVsmG7w_/",
+      "timestamp": "2026-12-03T13:56:01.000Z",
+      "mediaType": "CAROUSEL_ALBUM",
+      "image": {
+        "src": "/instagram/media/18225961657357676.webp",
+        "width": 1600,
+        "height": 1066
+      }
+    },
+    {
+      "id": "18127252190053818",
+      "caption": "“Where the West Coast sun goes down”\n— Henry Morris, West Coast Sun\n\nA little slice of the golden hour in Traverse City\n\nPhotographed by my dad, edited by me.\n\n#TraverseCity #PureMichigan #SunsetPhotography #LandscapePhotography #GoldenHour",
+      "permalink": "https://www.instagram.com/p/Dgcxf6dG87C/",
+      "timestamp": "2026-12-02T14:30:01.000Z",
+      "mediaType": "CAROUSEL_ALBUM",
+      "image": {
+        "src": "/instagram/media/18127252190053818.webp",
+        "width": 1200,
+        "height": 1600
+      }
+    },
     {
       "id": "18430604875154776",
       "caption": "UTD Dining Hall after dark.\n\nSuper proud of this one. Really love how the lighting and reflections came together + how sharp it is.\n\nShot on Sony a7III + Samyang 35–150mm f/2–2.8.\n\n#UTDallas #SonyAlpha #SamyangLens #NightPhotography #LongExposure",

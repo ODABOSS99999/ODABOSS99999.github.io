@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-02T13:57:05.000Z",
-  "followers": 4840,
-  "posts": 511,
+  "checkedAt": "2026-12-03T16:42:11.000Z",
+  "followers": 4843,
+  "posts": 513,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -307,7 +307,11 @@
     },
     {
       "date": "2026-12-01",
-      "count": 0
+      "count": 4
+    },
+    {
+      "date": "2026-12-02",
+      "count": 5
     }
   ],
   "followerHistory": [
@@ -826,6 +830,10 @@
     {
       "date": "2026-12-02T13:57:05.000Z",
       "count": 4840
+    },
+    {
+      "date": "2026-12-03T16:42:11.000Z",
+      "count": 4843
     }
   ],
   "trackedPosts": [
@@ -4764,6 +4772,18 @@
       "timestamp": "2026-12-01T13:19:05.000Z",
       "caption": "UTD Dining Hall after dark.\n\nSuper proud of this one. Really love how the lighting and reflections came together + how sharp it is.\n\nShot on Sony a7III + Samyang 35–150mm f/2–2.8.\n\n#UTDallas #SonyAlpha #SamyangLens #NightPhotography #LongExposure",
       "permalink": "https://www.instagram.com/p/DgaEhcHm4y8/"
+    },
+    {
+      "id": "18127252190053818",
+      "timestamp": "2026-12-02T14:30:01.000Z",
+      "caption": "“Where the West Coast sun goes down”\n— Henry Morris, West Coast Sun\n\nA little slice of the golden hour in Traverse City\n\nPhotographed by my dad, edited by me.\n\n#TraverseCity #PureMichigan #SunsetPhotography #LandscapePhotography #GoldenHour",
+      "permalink": "https://www.instagram.com/p/Dgcxf6dG87C/"
+    },
+    {
+      "id": "18225961657357676",
+      "timestamp": "2026-12-03T13:56:01.000Z",
+      "caption": "Really like how these photos turned out, was originally planning on posting them one at a time but we ball.",
+      "permalink": "https://www.instagram.com/p/DgfSVsmG7w_/"
     }
   ]
 }
