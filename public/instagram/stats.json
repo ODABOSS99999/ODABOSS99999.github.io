@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-04T09:13:09.000Z",
-  "followers": 4843,
-  "posts": 513,
+  "checkedAt": "2026-12-04T18:06:31.000Z",
+  "followers": 4836,
+  "posts": 514,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -842,6 +842,10 @@
     {
       "date": "2026-12-04T09:13:09.000Z",
       "count": 4843
+    },
+    {
+      "date": "2026-12-04T18:06:31.000Z",
+      "count": 4836
     }
   ],
   "trackedPosts": [
@@ -4792,6 +4796,12 @@
       "timestamp": "2026-12-03T13:56:01.000Z",
       "caption": "Really like how these photos turned out, was originally planning on posting them one at a time but we ball.",
       "permalink": "https://www.instagram.com/p/DgfSVsmG7w_/"
+    },
+    {
+      "id": "18125311966970757",
+      "timestamp": "2026-12-04T14:11:43.000Z",
+      "caption": "🌌",
+      "permalink": "https://www.instagram.com/p/Dgh4zkwpmyY/"
     }
   ]
 }

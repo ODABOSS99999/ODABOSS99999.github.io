@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-04T09:11:55.016Z",
+  "fetchedAt": "2026-12-04T18:05:44.267Z",
   "posts": [
+    {
+      "id": "18125311966970757",
+      "caption": "🌌",
+      "permalink": "https://www.instagram.com/p/Dgh4zkwpmyY/",
+      "timestamp": "2026-12-04T14:11:43.000Z",
+      "mediaType": "IMAGE",
+      "image": {
+        "src": "/instagram/media/18125311966970757.webp",
+        "width": 1600,
+        "height": 900
+      }
+    },
     {
       "id": "18225961657357676",
       "caption": "Really like how these photos turned out, was originally planning on posting them one at a time but we ball.",
