@@ -1,8 +1,8 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-05T01:02:34.000Z",
-  "followers": 4837,
+  "checkedAt": "2026-12-05T09:11:32.000Z",
+  "followers": 4838,
   "posts": 514,
   "followerGains": [
     {
@@ -854,6 +854,10 @@
     {
       "date": "2026-12-05T01:02:34.000Z",
       "count": 4837
+    },
+    {
+      "date": "2026-12-05T09:11:32.000Z",
+      "count": 4838
     }
   ],
   "trackedPosts": [
@@ -4816,6 +4820,12 @@
       "timestamp": "2026-12-05T00:54:54.000Z",
       "caption": "AI isn’t replacing photographers. It’s in the tools we already use to make our photos better. Lightroom’s AI Denoise cleans up high ISO shots. Photoshop’s Generative Fill and Generative Expand fix a frame instead of reshooting it. Firefly builds textures and backgrounds when you need them. Adobe Camera Raw and Lightroom’s AI masking speed up the boring parts. None of them take the photo for you.\n\nPhotography is being there when it happens. Standing in the river at golden hour. Waiting for the heron to take off. AI can remix a photo that already exists. It can’t be in the pit, it can’t feel the moment, and it can’t capture a live event that only happened once.\n\nAnd it’s how a lot of us are learning now. You don’t have to pay for school to get good. Free tutorials, AI-assisted edits that show you what a good edit looks like, tools that explain your settings as you go. You learn by shooting and editing, not by sitting in a lecture hall.\n\n#michigan #naturephotography #wildlifephotography #river #photography",
       "permalink": "https://www.instagram.com/reel/DgjCgUfP-Mn/"
+    },
+    {
+      "id": "17946185769382150",
+      "timestamp": "2026-12-05T03:04:47.000Z",
+      "caption": "After dark, the blue lights do all the talking.\n\n#NightPhotography #ArchitecturePhotography #AfterDark",
+      "permalink": "https://www.instagram.com/reel/DgjRWUXBMis/"
     }
   ]
 }
