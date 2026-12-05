@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-05T09:11:32.000Z",
-  "followers": 4838,
-  "posts": 514,
+  "checkedAt": "2026-12-05T18:08:45.000Z",
+  "followers": 4836,
+  "posts": 515,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -319,7 +319,7 @@
     },
     {
       "date": "2026-12-04",
-      "count": 0
+      "count": 5
     }
   ],
   "followerHistory": [
@@ -858,6 +858,10 @@
     {
       "date": "2026-12-05T09:11:32.000Z",
       "count": 4838
+    },
+    {
+      "date": "2026-12-05T18:08:45.000Z",
+      "count": 4836
     }
   ],
   "trackedPosts": [
@@ -4826,6 +4830,12 @@
       "timestamp": "2026-12-05T03:04:47.000Z",
       "caption": "After dark, the blue lights do all the talking.\n\n#NightPhotography #ArchitecturePhotography #AfterDark",
       "permalink": "https://www.instagram.com/reel/DgjRWUXBMis/"
+    },
+    {
+      "id": "18206101309387635",
+      "timestamp": "2026-12-05T14:41:33.000Z",
+      "caption": "“Ein andrer Sturm, der gleiche Wind.”\n\nAbsolutely loved hiking through Michigan. The scenery was unreal, and getting away from everything for a bit made it even better. Definitely one of my favorite parts of the trip.\n\n#Michigan #PureMichigan #NaturePhotography #HikingAdventures #ExploreMichigan",
+      "permalink": "https://www.instagram.com/p/DgkhI7SmnNo/"
     }
   ]
 }

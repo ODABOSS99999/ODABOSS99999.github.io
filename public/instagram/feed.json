@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-05T09:10:59.635Z",
+  "fetchedAt": "2026-12-05T18:06:26.240Z",
   "posts": [
+    {
+      "id": "18206101309387635",
+      "caption": "“Ein andrer Sturm, der gleiche Wind.”\n\nAbsolutely loved hiking through Michigan. The scenery was unreal, and getting away from everything for a bit made it even better. Definitely one of my favorite parts of the trip.\n\n#Michigan #PureMichigan #NaturePhotography #HikingAdventures #ExploreMichigan",
+      "permalink": "https://www.instagram.com/p/DgkhI7SmnNo/",
+      "timestamp": "2026-12-05T14:41:33.000Z",
+      "mediaType": "CAROUSEL_ALBUM",
+      "image": {
+        "src": "/instagram/media/18206101309387635.webp",
+        "width": 1600,
+        "height": 1066
+      }
+    },
     {
       "id": "17946185769382150",
       "caption": "After dark, the blue lights do all the talking.\n\n#NightPhotography #ArchitecturePhotography #AfterDark",
