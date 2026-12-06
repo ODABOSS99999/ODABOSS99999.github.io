@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-06T07:44:40.000Z",
-  "followers": 4837,
-  "posts": 515,
+  "checkedAt": "2026-12-06T17:14:44.000Z",
+  "followers": 4834,
+  "posts": 516,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -323,7 +323,7 @@
     },
     {
       "date": "2026-12-05",
-      "count": 0
+      "count": 5
     }
   ],
   "followerHistory": [
@@ -874,6 +874,10 @@
     {
       "date": "2026-12-06T07:44:40.000Z",
       "count": 4837
+    },
+    {
+      "date": "2026-12-06T17:14:44.000Z",
+      "count": 4834
     }
   ],
   "trackedPosts": [
@@ -4854,6 +4858,12 @@
       "timestamp": "2026-12-05T21:16:00.000Z",
       "caption": "A quick night photography tip: look for what the light hits. Here, the curb gives the frame an edge to follow.\n\n#NightPhotography #DallasPhotography #PhotoComposition",
       "permalink": "https://www.instagram.com/reel/DglOLz4xRCS/"
+    },
+    {
+      "id": "18088419320710358",
+      "timestamp": "2026-12-06T15:55:52.000Z",
+      "caption": "More Michigan",
+      "permalink": "https://www.instagram.com/p/DgnOcLtkRqz/"
     }
   ]
 }
