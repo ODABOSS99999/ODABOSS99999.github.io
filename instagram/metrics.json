@@ -3,7 +3,7 @@
   "account": "mcgowen_media",
   "source": "Windsor.ai / Instagram",
   "scope": "instagram-organic-media",
-  "fetchedAt": "2026-12-06T17:14:27.655Z",
+  "fetchedAt": "2026-12-06T23:25:49.246Z",
   "posts": [
     {
       "id": "17948663019273239",
@@ -5272,58 +5272,66 @@
     {
       "id": "18225961657357676",
       "permalink": "https://www.instagram.com/p/DgfSVsmG7w_/",
-      "likes": 30,
+      "likes": 32,
       "comments": 4,
-      "views": 1833,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 1856,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     },
     {
       "id": "18125311966970757",
       "permalink": "https://www.instagram.com/p/Dgh4zkwpmyY/",
-      "likes": 31,
+      "likes": 33,
       "comments": 6,
-      "views": 1069,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 1083,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     },
     {
       "id": "18086141930543107",
       "permalink": "https://www.instagram.com/reel/DgjCgUfP-Mn/",
       "likes": 16,
       "comments": 7,
-      "views": 1118,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 1119,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     },
     {
       "id": "17946185769382150",
       "permalink": "https://www.instagram.com/reel/DgjRWUXBMis/",
       "likes": 13,
       "comments": 0,
-      "views": 1256,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 1257,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     },
     {
       "id": "18206101309387635",
       "permalink": "https://www.instagram.com/p/DgkhI7SmnNo/",
-      "likes": 20,
+      "likes": 21,
       "comments": 2,
-      "views": 1281,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 1313,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     },
     {
       "id": "18092965055286084",
       "permalink": "https://www.instagram.com/reel/DglOLz4xRCS/",
-      "likes": 27,
+      "likes": 28,
       "comments": 0,
-      "views": 2030,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 2048,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     },
     {
       "id": "18088419320710358",
       "permalink": "https://www.instagram.com/p/DgnOcLtkRqz/",
-      "likes": 10,
+      "likes": 26,
+      "comments": 4,
+      "views": 808,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
+    },
+    {
+      "id": "18106177508057031",
+      "permalink": "https://www.instagram.com/reel/Dgny-LBx_bS/",
+      "likes": 25,
       "comments": 0,
-      "views": 325,
-      "checkedAt": "2026-12-06T17:14:28.000Z"
+      "views": 1611,
+      "checkedAt": "2026-12-06T23:25:49.000Z"
     }
   ]
 }

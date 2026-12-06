@@ -1,8 +1,8 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-06T17:14:44.000Z",
-  "followers": 4834,
+  "checkedAt": "2026-12-06T23:25:58.000Z",
+  "followers": 4836,
   "posts": 516,
   "followerGains": [
     {
@@ -878,6 +878,10 @@
     {
       "date": "2026-12-06T17:14:44.000Z",
       "count": 4834
+    },
+    {
+      "date": "2026-12-06T23:25:58.000Z",
+      "count": 4836
     }
   ],
   "trackedPosts": [
@@ -4864,6 +4868,12 @@
       "timestamp": "2026-12-06T15:55:52.000Z",
       "caption": "More Michigan",
       "permalink": "https://www.instagram.com/p/DgnOcLtkRqz/"
+    },
+    {
+      "id": "18106177508057031",
+      "timestamp": "2026-12-06T21:15:27.000Z",
+      "caption": "I nearly walked right past this. Getting the camera down to the pavement made the puddle the whole shot.\n\n#photowalk #streetphotography #reflectionphotography",
+      "permalink": "https://www.instagram.com/reel/Dgny-LBx_bS/"
     }
   ]
 }

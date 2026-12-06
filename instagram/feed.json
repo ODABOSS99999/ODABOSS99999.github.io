@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-06T17:14:02.119Z",
+  "fetchedAt": "2026-12-06T23:25:29.268Z",
   "posts": [
+    {
+      "id": "18106177508057031",
+      "caption": "I nearly walked right past this. Getting the camera down to the pavement made the puddle the whole shot.\n\n#photowalk #streetphotography #reflectionphotography",
+      "permalink": "https://www.instagram.com/reel/Dgny-LBx_bS/",
+      "timestamp": "2026-12-06T21:15:27.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18106177508057031.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "18088419320710358",
       "caption": "More Michigan",
