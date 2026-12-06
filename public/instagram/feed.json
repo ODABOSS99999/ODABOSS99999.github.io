@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-06T07:44:07.200Z",
+  "fetchedAt": "2026-12-06T17:14:02.119Z",
   "posts": [
+    {
+      "id": "18088419320710358",
+      "caption": "More Michigan",
+      "permalink": "https://www.instagram.com/p/DgnOcLtkRqz/",
+      "timestamp": "2026-12-06T15:55:52.000Z",
+      "mediaType": "CAROUSEL_ALBUM",
+      "image": {
+        "src": "/instagram/media/18088419320710358.webp",
+        "width": 1200,
+        "height": 1600
+      }
+    },
     {
       "id": "18092965055286084",
       "caption": "A quick night photography tip: look for what the light hits. Here, the curb gives the frame an edge to follow.\n\n#NightPhotography #DallasPhotography #PhotoComposition",
