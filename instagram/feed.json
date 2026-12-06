@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-05T18:06:26.240Z",
+  "fetchedAt": "2026-12-06T00:12:09.663Z",
   "posts": [
+    {
+      "id": "18092965055286084",
+      "caption": "A quick night photography tip: look for what the light hits. Here, the curb gives the frame an edge to follow.\n\n#NightPhotography #DallasPhotography #PhotoComposition",
+      "permalink": "https://www.instagram.com/reel/DglOLz4xRCS/",
+      "timestamp": "2026-12-05T21:16:00.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18092965055286084.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "18206101309387635",
       "caption": "“Ein andrer Sturm, der gleiche Wind.”\n\nAbsolutely loved hiking through Michigan. The scenery was unreal, and getting away from everything for a bit made it even better. Definitely one of my favorite parts of the trip.\n\n#Michigan #PureMichigan #NaturePhotography #HikingAdventures #ExploreMichigan",
