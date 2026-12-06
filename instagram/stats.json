@@ -1,8 +1,8 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-06T00:12:45.000Z",
-  "followers": 4835,
+  "checkedAt": "2026-12-06T07:44:40.000Z",
+  "followers": 4837,
   "posts": 515,
   "followerGains": [
     {
@@ -870,6 +870,10 @@
     {
       "date": "2026-12-06T00:12:45.000Z",
       "count": 4835
+    },
+    {
+      "date": "2026-12-06T07:44:40.000Z",
+      "count": 4837
     }
   ],
   "trackedPosts": [

@@ -3,7 +3,7 @@
   "account": "mcgowen_media",
   "source": "Windsor.ai / Instagram",
   "scope": "instagram-organic-media",
-  "fetchedAt": "2026-12-06T00:12:30.985Z",
+  "fetchedAt": "2026-12-06T07:44:31.554Z",
   "posts": [
     {
       "id": "17948663019273239",
@@ -5274,48 +5274,48 @@
       "permalink": "https://www.instagram.com/p/DgfSVsmG7w_/",
       "likes": 30,
       "comments": 4,
-      "views": 1767,
-      "checkedAt": "2026-12-06T00:12:31.000Z"
+      "views": 1817,
+      "checkedAt": "2026-12-06T07:44:32.000Z"
     },
     {
       "id": "18125311966970757",
       "permalink": "https://www.instagram.com/p/Dgh4zkwpmyY/",
-      "likes": 28,
+      "likes": 29,
       "comments": 6,
-      "views": 1015,
-      "checkedAt": "2026-12-06T00:12:31.000Z"
+      "views": 1043,
+      "checkedAt": "2026-12-06T07:44:32.000Z"
     },
     {
       "id": "18086141930543107",
       "permalink": "https://www.instagram.com/reel/DgjCgUfP-Mn/",
       "likes": 15,
-      "comments": 6,
-      "views": 1082,
-      "checkedAt": "2026-12-06T00:12:31.000Z"
+      "comments": 7,
+      "views": 1117,
+      "checkedAt": "2026-12-06T07:44:32.000Z"
     },
     {
       "id": "17946185769382150",
       "permalink": "https://www.instagram.com/reel/DgjRWUXBMis/",
-      "likes": 11,
+      "likes": 13,
       "comments": 0,
-      "views": 1154,
-      "checkedAt": "2026-12-06T00:12:31.000Z"
+      "views": 1256,
+      "checkedAt": "2026-12-06T07:44:32.000Z"
     },
     {
       "id": "18206101309387635",
       "permalink": "https://www.instagram.com/p/DgkhI7SmnNo/",
       "likes": 19,
       "comments": 2,
-      "views": 997,
-      "checkedAt": "2026-12-06T00:12:31.000Z"
+      "views": 1220,
+      "checkedAt": "2026-12-06T07:44:32.000Z"
     },
     {
       "id": "18092965055286084",
       "permalink": "https://www.instagram.com/reel/DglOLz4xRCS/",
       "likes": 26,
       "comments": 0,
-      "views": 1987,
-      "checkedAt": "2026-12-06T00:12:31.000Z"
+      "views": 2014,
+      "checkedAt": "2026-12-06T07:44:32.000Z"
     }
   ]
 }
