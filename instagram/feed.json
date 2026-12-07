@@ -1,8 +1,56 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-07T08:26:26.765Z",
+  "fetchedAt": "2026-12-07T22:57:56.072Z",
   "posts": [
+    {
+      "id": "18118460126135666",
+      "caption": "I left the branches in. Once they frame the view, the scene gets more depth.",
+      "permalink": "https://www.instagram.com/reel/DgqSujqOrOX/",
+      "timestamp": "2026-12-07T20:31:30.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18118460126135666.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "17929775673204912",
+      "caption": "A wide frame made the plane feel tiny. The flags gave it a sense of scale.",
+      "permalink": "https://www.instagram.com/reel/Dgp-IwgCByQ/",
+      "timestamp": "2026-12-07T17:32:00.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/17929775673204912.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18077692472767268",
+      "caption": "Same walk, three different ways to frame fall. The last shot is why I kept walking.",
+      "permalink": "https://www.instagram.com/reel/DgpqRgaBXEa/",
+      "timestamp": "2026-12-07T14:39:53.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18077692472767268.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18079605353768380",
+      "caption": "Meow",
+      "permalink": "https://www.instagram.com/p/Dgpl4I2B27U/",
+      "timestamp": "2026-12-07T13:59:16.000Z",
+      "mediaType": "IMAGE",
+      "image": {
+        "src": "/instagram/media/18079605353768380.webp",
+        "width": 1600,
+        "height": 1069
+      }
+    },
     {
       "id": "17962037856290413",
       "caption": "I started with the clouds. The rooflines gave the frame somewhere to go.",
