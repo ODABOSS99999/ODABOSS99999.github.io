@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-07T08:27:02.000Z",
-  "followers": 4836,
-  "posts": 516,
+  "checkedAt": "2026-12-07T23:00:19.000Z",
+  "followers": 4837,
+  "posts": 517,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -327,7 +327,7 @@
     },
     {
       "date": "2026-12-06",
-      "count": 0
+      "count": 7
     }
   ],
   "followerHistory": [
@@ -890,6 +890,10 @@
     {
       "date": "2026-12-07T08:27:02.000Z",
       "count": 4836
+    },
+    {
+      "date": "2026-12-07T23:00:19.000Z",
+      "count": 4837
     }
   ],
   "trackedPosts": [
@@ -4888,6 +4892,30 @@
       "timestamp": "2026-12-07T03:27:50.000Z",
       "caption": "I started with the clouds. The rooflines gave the frame somewhere to go.",
       "permalink": "https://www.instagram.com/reel/DgodifWsLyj/"
+    },
+    {
+      "id": "18079605353768380",
+      "timestamp": "2026-12-07T13:59:16.000Z",
+      "caption": "Meow",
+      "permalink": "https://www.instagram.com/p/Dgpl4I2B27U/"
+    },
+    {
+      "id": "18077692472767268",
+      "timestamp": "2026-12-07T14:39:53.000Z",
+      "caption": "Same walk, three different ways to frame fall. The last shot is why I kept walking.",
+      "permalink": "https://www.instagram.com/reel/DgpqRgaBXEa/"
+    },
+    {
+      "id": "17929775673204912",
+      "timestamp": "2026-12-07T17:32:00.000Z",
+      "caption": "A wide frame made the plane feel tiny. The flags gave it a sense of scale.",
+      "permalink": "https://www.instagram.com/reel/Dgp-IwgCByQ/"
+    },
+    {
+      "id": "18118460126135666",
+      "timestamp": "2026-12-07T20:31:30.000Z",
+      "caption": "I left the branches in. Once they frame the view, the scene gets more depth.",
+      "permalink": "https://www.instagram.com/reel/DgqSujqOrOX/"
     }
   ]
 }
