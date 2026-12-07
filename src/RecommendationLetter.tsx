@@ -3,6 +3,7 @@ import ExitSign from './ExitSign';
 import { recommendations } from './recommendations';
 import './recommendationLetter.css';
 
+
 export default function RecommendationLetter({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -12,11 +13,10 @@ export default function RecommendationLetter({ onClose }: { onClose: () => void 
     el?.showModal();
     return () => { el?.close(); document.body.style.overflow = overflow; };
   }, []);
-  return <dialog ref={dialog} className="recommendation-letter" aria-labelledby="recommendation-title" onKeyDown={event => {
-    if (event.key === 'Tab') { event.preventDefault(); dialog.current?.querySelector('button')?.focus(); }
-  }} onCancel={event => { event.preventDefault(); onClose(); }}>
+  return <dialog ref={dialog} className="recommendation-letter" aria-labelledby="recommendation-title" onCancel={event => { event.preventDefault(); onClose(); }}>
     <header><p>MCGOWEN MEDIA</p><ExitSign onExit={onClose} label="Close recommendation letter" autoFocus /></header>
     <article><h2 id="recommendation-title">Letters of recommendation</h2>
+      <p><a href="/McGowen-Media-Client-Testimonials.pdf" download>Download client testimonials (PDF)</a></p>
       {recommendations.map(item => <figure key={item.name}>
         {item.rating && <p className="recommendation-rating" aria-label="Rated 5 out of 5">{item.rating}</p>}
         {item.quote ? <blockquote>“{item.text}”</blockquote> : <p className="recommendation-summary">{item.text}</p>}
@@ -25,3 +25,4 @@ export default function RecommendationLetter({ onClose }: { onClose: () => void 
     </article>
   </dialog>;
 }
+
