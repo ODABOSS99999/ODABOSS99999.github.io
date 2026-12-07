@@ -3,7 +3,7 @@
   "account": "mcgowen_media",
   "source": "Windsor.ai / Instagram",
   "scope": "instagram-organic-media",
-  "fetchedAt": "2026-12-06T23:25:49.246Z",
+  "fetchedAt": "2026-12-07T08:26:47.827Z",
   "posts": [
     {
       "id": "17948663019273239",
@@ -5256,10 +5256,10 @@
     {
       "id": "18430604875154776",
       "permalink": "https://www.instagram.com/p/DgaEhcHm4y8/",
-      "likes": 217,
+      "likes": 228,
       "comments": 8,
-      "views": 9574,
-      "checkedAt": "2026-12-05T01:02:24.000Z"
+      "views": 10139,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18127252190053818",
@@ -5274,16 +5274,16 @@
       "permalink": "https://www.instagram.com/p/DgfSVsmG7w_/",
       "likes": 32,
       "comments": 4,
-      "views": 1856,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "views": 1874,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18125311966970757",
       "permalink": "https://www.instagram.com/p/Dgh4zkwpmyY/",
       "likes": 33,
       "comments": 6,
-      "views": 1083,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "views": 1106,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18086141930543107",
@@ -5291,7 +5291,7 @@
       "likes": 16,
       "comments": 7,
       "views": 1119,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "17946185769382150",
@@ -5299,39 +5299,47 @@
       "likes": 13,
       "comments": 0,
       "views": 1257,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18206101309387635",
       "permalink": "https://www.instagram.com/p/DgkhI7SmnNo/",
       "likes": 21,
       "comments": 2,
-      "views": 1313,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "views": 1355,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18092965055286084",
       "permalink": "https://www.instagram.com/reel/DglOLz4xRCS/",
       "likes": 28,
       "comments": 0,
-      "views": 2048,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "views": 2049,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18088419320710358",
       "permalink": "https://www.instagram.com/p/DgnOcLtkRqz/",
-      "likes": 26,
+      "likes": 30,
       "comments": 4,
-      "views": 808,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "views": 1008,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     },
     {
       "id": "18106177508057031",
       "permalink": "https://www.instagram.com/reel/Dgny-LBx_bS/",
-      "likes": 25,
+      "likes": 31,
       "comments": 0,
-      "views": 1611,
-      "checkedAt": "2026-12-06T23:25:49.000Z"
+      "views": 1959,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
+    },
+    {
+      "id": "17962037856290413",
+      "permalink": "https://www.instagram.com/reel/DgodifWsLyj/",
+      "likes": 2,
+      "comments": 0,
+      "views": 135,
+      "checkedAt": "2026-12-07T08:26:48.000Z"
     }
   ]
 }

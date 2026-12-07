@@ -1,8 +1,20 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-06T23:25:29.268Z",
+  "fetchedAt": "2026-12-07T08:26:26.765Z",
   "posts": [
+    {
+      "id": "17962037856290413",
+      "caption": "I started with the clouds. The rooflines gave the frame somewhere to go.",
+      "permalink": "https://www.instagram.com/reel/DgodifWsLyj/",
+      "timestamp": "2026-12-07T03:27:50.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/17962037856290413.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "18106177508057031",
       "caption": "I nearly walked right past this. Getting the camera down to the pavement made the puddle the whole shot.\n\n#photowalk #streetphotography #reflectionphotography",
