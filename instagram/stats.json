@@ -1,8 +1,8 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-07T23:00:19.000Z",
-  "followers": 4837,
+  "checkedAt": "2026-12-08T08:17:04.000Z",
+  "followers": 4851,
   "posts": 517,
   "followerGains": [
     {
@@ -328,6 +328,10 @@
     {
       "date": "2026-12-06",
       "count": 7
+    },
+    {
+      "date": "2026-12-07",
+      "count": 0
     }
   ],
   "followerHistory": [
@@ -894,6 +898,10 @@
     {
       "date": "2026-12-07T23:00:19.000Z",
       "count": 4837
+    },
+    {
+      "date": "2026-12-08T08:17:04.000Z",
+      "count": 4851
     }
   ],
   "trackedPosts": [
@@ -4916,6 +4924,24 @@
       "timestamp": "2026-12-07T20:31:30.000Z",
       "caption": "I left the branches in. Once they frame the view, the scene gets more depth.",
       "permalink": "https://www.instagram.com/reel/DgqSujqOrOX/"
+    },
+    {
+      "id": "18459717187124643",
+      "timestamp": "2026-12-07T23:31:10.000Z",
+      "caption": "A campus walk, shot for lines instead of landmarks. Which frame would you keep?",
+      "permalink": "https://www.instagram.com/reel/DgqnTAxzYck/"
+    },
+    {
+      "id": "18123947462092107",
+      "timestamp": "2026-12-08T02:32:14.000Z",
+      "caption": "I stopped looking for a subject and watched where the light landed. That’s what gave me the last frame.",
+      "permalink": "https://www.instagram.com/reel/Dgq7_xnhLB5/"
+    },
+    {
+      "id": "18113829494259329",
+      "timestamp": "2026-12-08T06:01:24.000Z",
+      "caption": "The sky did most of the work. I left the shadows in so the orange leaves had something to push against.",
+      "permalink": "https://www.instagram.com/reel/DgrT614xyNg/"
     }
   ]
 }

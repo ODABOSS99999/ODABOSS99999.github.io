@@ -1,8 +1,44 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-07T22:57:56.072Z",
+  "fetchedAt": "2026-12-08T08:16:22.730Z",
   "posts": [
+    {
+      "id": "18113829494259329",
+      "caption": "The sky did most of the work. I left the shadows in so the orange leaves had something to push against.",
+      "permalink": "https://www.instagram.com/reel/DgrT614xyNg/",
+      "timestamp": "2026-12-08T06:01:24.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18113829494259329.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18123947462092107",
+      "caption": "I stopped looking for a subject and watched where the light landed. That’s what gave me the last frame.",
+      "permalink": "https://www.instagram.com/reel/Dgq7_xnhLB5/",
+      "timestamp": "2026-12-08T02:32:14.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18123947462092107.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18459717187124643",
+      "caption": "A campus walk, shot for lines instead of landmarks. Which frame would you keep?",
+      "permalink": "https://www.instagram.com/reel/DgqnTAxzYck/",
+      "timestamp": "2026-12-07T23:31:10.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18459717187124643.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "18118460126135666",
       "caption": "I left the branches in. Once they frame the view, the scene gets more depth.",
