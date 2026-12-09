@@ -1,8 +1,8 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-08T20:32:45.000Z",
-  "followers": 4855,
+  "checkedAt": "2026-12-09T05:53:54.000Z",
+  "followers": 4853,
   "posts": 518,
   "followerGains": [
     {
@@ -332,6 +332,10 @@
     {
       "date": "2026-12-07",
       "count": 18
+    },
+    {
+      "date": "2026-12-08",
+      "count": 0
     }
   ],
   "followerHistory": [
@@ -906,6 +910,10 @@
     {
       "date": "2026-12-08T20:32:45.000Z",
       "count": 4855
+    },
+    {
+      "date": "2026-12-09T05:53:54.000Z",
+      "count": 4853
     }
   ],
   "trackedPosts": [
@@ -4964,6 +4972,18 @@
       "timestamp": "2026-12-08T14:37:55.000Z",
       "caption": "Same tree, two crops. I kept the gold off to one side and gave the sky room to breathe.",
       "permalink": "https://www.instagram.com/reel/DgsPBJHgRnu/"
+    },
+    {
+      "id": "17892533745624862",
+      "timestamp": "2026-12-08T20:32:44.000Z",
+      "caption": "Same photo, tighter crop. Putting the horizon higher made the reflection the first thing I saw.",
+      "permalink": "https://www.instagram.com/reel/Dgs3qTvhg4m/"
+    },
+    {
+      "id": "18667283425016598",
+      "timestamp": "2026-12-09T01:12:52.000Z",
+      "caption": "I nearly walked past this reflection. The lower angle gave the pavement a second sky.",
+      "permalink": "https://www.instagram.com/reel/DgtXrtEBC-O/"
     }
   ]
 }
