@@ -30,13 +30,19 @@ it('frames the shelves and hearth from the starting view on desktop and mobile',
   const horizontal = 2 * Math.atan(Math.tan(desktop.fov * Math.PI / 360) * desktopAspect);
   expect(horizontal * 180 / Math.PI).toBeCloseTo(76);
   expect(phone.fov).toBeGreaterThan(desktop.fov);
-  expect(phone.fov).toBeLessThanOrEqual(100);
+  expect(phone.fov).toBe(74);
   expect(phone.z).toBeGreaterThan(desktop.z);
-  for(const [aspect,view] of [[desktopAspect,desktop],[phoneAspect,phone]] as const){
-    expect((view.z+.9)*Math.tan(view.fov*Math.PI/360)*aspect).toBeGreaterThanOrEqual(6.44);
-  }
-  expect(phone.z).toBeLessThan(10);
+  expect((desktop.z + .9) * Math.tan(desktop.fov * Math.PI / 360) * desktopAspect).toBeGreaterThanOrEqual(6.44);
+  expect((phone.z + .9) * Math.tan(phone.fov * Math.PI / 360) * phoneAspect).toBeGreaterThan(5.4);
+  expect(phone.z).toBeLessThanOrEqual(12.75);
   expect(desktop.z).toBeLessThan(8);
+});
+
+it('tightens the lens on tall phones and blends through to square viewports', () => {
+  expect(getRoomCameraFraming(390 / 844).fov).toBe(74);
+  expect(getRoomCameraFraming(768 / 1024).fov).toBe(74);
+  expect(getRoomCameraFraming(0.8).fov).toBeCloseTo(79.2);
+  expect(getRoomCameraFraming(1).fov).toBeCloseTo(76);
 });
 
 it('animates only when site motion is enabled, motion is not reduced, and the page is visible', () => {
