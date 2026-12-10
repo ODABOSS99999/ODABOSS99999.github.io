@@ -421,3 +421,27 @@ html,body,#root{width:100%;height:100%;overflow:hidden}
 @media(max-width:1080px){.room-primary-nav{display:none}}
 @media(max-width:700px){.room-welcome{padding:20px 24px}.welcome-eyebrow{margin-top:18px}.welcome-bottom{flex-wrap:wrap}.welcome-bottom button{margin-left:auto}}
 @media(max-height:540px){.room-primary-nav{top:calc(10px + env(safe-area-inset-top,0px))}.room-welcome{padding:16px 24px}.welcome-eyebrow{margin-top:8px}.room-welcome ol{margin:12px 0}}
+
+/* Let the phone navigation set its own height and give the room the remaining space. */
+@media(max-width:700px) and (orientation:portrait){
+ .seated-room{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .seated-canvas{grid-area:1 / 1;position:relative;inset:auto;min-height:0}
+ .seated-room .room-loading,.seated-tooltip,.seated-object-list{grid-area:1 / 1}
+ .seated-tooltip,.seated-object-list{bottom:12px}
+ .seated-object-list{max-height:calc(100% - 24px)}
+ .mobile-room-links{grid-area:2 / 1;position:relative;inset:auto}
+ .mobile-room-links .mobile-contact{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+ .mobile-room-links .mobile-contact-link:first-child{
+  grid-column:1 / -1;min-height:66px;padding:10px 14px;margin-bottom:6px;
+  gap:12px;border:1px solid #304d3c;border-radius:3px;background:#304d3c;color:#f1e7ce;
+  font-size:16px
+ }
+ .mobile-contact-link small{font-size:12px;color:#eee5d1;margin-top:3px}
+ .mobile-room-links .mobile-page-link{min-height:44px;padding:5px 2px;border-bottom:1px solid #92734866}
+ .mobile-room-links .mobile-page-link span{color:#73582e;font-size:14px}
+ .mobile-room-links .mobile-page-link:hover{background:#304d3c12}
+ .mobile-room-links .seated-controls button{min-height:44px}
+}
+@media(max-width:700px) and (orientation:portrait) and (max-height:650px){
+ .mobile-room-links .mobile-contact-link:first-child{min-height:54px;padding-block:6px}
+}
