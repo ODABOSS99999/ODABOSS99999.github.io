@@ -426,7 +426,7 @@ html,body,#root{width:100%;height:100%;overflow:hidden}
 @media(max-width:700px) and (orientation:portrait){
  .seated-room{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  .seated-canvas{grid-area:1 / 1;position:relative;inset:auto;min-height:0}
- .seated-room .room-loading,.seated-tooltip,.seated-object-list{grid-area:1 / 1}
+ .seated-room .room-loading,.seated-tooltip,.seated-object-list{grid-area:1 / 1 / 2 / 2}
  .seated-tooltip,.seated-object-list{bottom:12px}
  .seated-object-list{max-height:calc(100% - 24px)}
  .mobile-room-links{grid-area:2 / 1;position:relative;inset:auto}
