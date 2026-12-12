@@ -1,8 +1,68 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-11T20:59:37.620Z",
+  "fetchedAt": "2026-12-12T11:12:46.284Z",
   "posts": [
+    {
+      "id": "17958709095312384",
+      "caption": "The fountain was the easy shot. The reflection made me stop. Four uncropped frames from UT Dallas at blue hour.",
+      "permalink": "https://www.instagram.com/reel/Dg2H_HhP9em/",
+      "timestamp": "2026-12-12T10:48:54.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/17958709095312384.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18143651569652434",
+      "caption": "The sun is brightest in the first shot. The tree made me look longer.\n\nThree landscapes by @dozcabezas, rated. Follow + comment to enter. Want a specific photo rated? Mention it below. DM me if you want your photos taken down.",
+      "permalink": "https://www.instagram.com/reel/Dg1nQjdh-Px/",
+      "timestamp": "2026-12-12T06:02:38.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18143651569652434.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "17971908123209890",
+      "caption": "The sun is brightest in the first shot. The tree made me look longer.\n\nThree landscapes by @dozcabezas, rated. Follow + comment to enter. Want a specific photo rated? Mention it below. DM me if you want your photos taken down.",
+      "permalink": "https://www.instagram.com/reel/Dg1nIqAhxiK/",
+      "timestamp": "2026-12-12T06:01:43.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/17971908123209890.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18127437880937916",
+      "caption": "The bench has the best light, but the walkway wins for one reason. Three shots by @picsium, rated.\n\nFollow + comment to enter. Want a specific photo rated? Mention it in the comments. DM me if you want your photos taken down.",
+      "permalink": "https://www.instagram.com/reel/Dg1GEX_zN1E/",
+      "timestamp": "2026-12-12T01:12:53.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18127437880937916.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18124087444750663",
+      "caption": "The bench has the best light, but the walkway wins for one reason. Three shots by @picsium, rated.\n\nFollow + comment to enter. Want a specific photo rated? Mention it in the comments. DM me if you want your photos taken down.",
+      "permalink": "https://www.instagram.com/reel/Dg1GEUGhjgA/",
+      "timestamp": "2026-12-12T01:12:53.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18124087444750663.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "17962520589017595",
       "caption": "The waterfall wins for me, but the sky shot is close. Three frames from @tv.photos99, one quick note on what works and what I’d try next for each.\n\nFollow + comment to enter. Want a specific photo rated? Mention it in the comments. DM me if you want your photo removed.\n\n#RateMyShot #PhotoCritique #PhotographyTips",
