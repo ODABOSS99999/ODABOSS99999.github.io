@@ -1,8 +1,32 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-12T11:12:46.284Z",
+  "fetchedAt": "2026-12-13T02:59:38.335Z",
   "posts": [
+    {
+      "id": "17957265822346317",
+      "caption": "A little bit of autumn in the middle of December.\n\nNO AI TOOLS WERE USED!\n\n#FallColors #UTDallas #CampusPhotography #SonyAlpha #AutumnPhotography",
+      "permalink": "https://www.instagram.com/p/Dg2_DbBm02j/",
+      "timestamp": "2026-12-12T18:49:16.000Z",
+      "mediaType": "CAROUSEL_ALBUM",
+      "image": {
+        "src": "/instagram/media/17957265822346317.webp",
+        "width": 1600,
+        "height": 1068
+      }
+    },
+    {
+      "id": "18167374300552683",
+      "caption": "I stayed low and waited. The birds did the rest. Three uncropped frames from one quiet stretch of grass.",
+      "permalink": "https://www.instagram.com/reel/Dg2YeD4hV-F/",
+      "timestamp": "2026-12-12T13:12:56.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18167374300552683.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "17958709095312384",
       "caption": "The fountain was the easy shot. The reflection made me stop. Four uncropped frames from UT Dallas at blue hour.",
