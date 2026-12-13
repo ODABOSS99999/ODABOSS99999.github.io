@@ -1,8 +1,32 @@
 {
   "version": 1,
   "account": "mcgowen_media",
-  "fetchedAt": "2026-12-13T02:59:38.335Z",
+  "fetchedAt": "2026-12-13T17:55:39.847Z",
   "posts": [
+    {
+      "id": "17922134661258969",
+      "caption": "The branches made a frame. The bend gave my eye somewhere to go. Three photos from the same stretch of river in Michigan.\n\nMusic: Sweet September by Arulo (Mixkit).\n\n#LandscapePhotography #MichiganPhotography #PhotographyTips",
+      "permalink": "https://www.instagram.com/reel/Dg5NvdPgtUF/",
+      "timestamp": "2026-12-13T15:36:54.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/17922134661258969.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
+    {
+      "id": "18584755333074249",
+      "caption": "Wide shot first. Move closer and the little shelves take over the frame.\n\nMusic: Hip Hop 02 by Lily J (Mixkit).\n\n#WoodlandPhotography #FungiPhotography #NaturePhotography",
+      "permalink": "https://www.instagram.com/reel/Dg4L6j-p-Dk/",
+      "timestamp": "2026-12-13T06:02:01.000Z",
+      "mediaType": "VIDEO",
+      "image": {
+        "src": "/instagram/media/18584755333074249.webp",
+        "width": 640,
+        "height": 1136
+      }
+    },
     {
       "id": "17957265822346317",
       "caption": "A little bit of autumn in the middle of December.\n\nNO AI TOOLS WERE USED!\n\n#FallColors #UTDallas #CampusPhotography #SonyAlpha #AutumnPhotography",
