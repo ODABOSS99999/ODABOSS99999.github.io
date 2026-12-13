@@ -1,8 +1,8 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-13T03:02:31.000Z",
-  "followers": 4842,
+  "checkedAt": "2026-12-13T17:56:28.000Z",
+  "followers": 4841,
   "posts": 522,
   "followerGains": [
     {
@@ -351,7 +351,7 @@
     },
     {
       "date": "2026-12-12",
-      "count": 0
+      "count": 2
     }
   ],
   "followerHistory": [
@@ -946,6 +946,10 @@
     {
       "date": "2026-12-13T03:02:31.000Z",
       "count": 4842
+    },
+    {
+      "date": "2026-12-13T17:56:28.000Z",
+      "count": 4841
     }
   ],
   "trackedPosts": [
@@ -5190,6 +5194,18 @@
       "timestamp": "2026-12-12T18:49:16.000Z",
       "caption": "A little bit of autumn in the middle of December.\n\nNO AI TOOLS WERE USED!\n\n#FallColors #UTDallas #CampusPhotography #SonyAlpha #AutumnPhotography",
       "permalink": "https://www.instagram.com/p/Dg2_DbBm02j/"
+    },
+    {
+      "id": "18584755333074249",
+      "timestamp": "2026-12-13T06:02:01.000Z",
+      "caption": "Wide shot first. Move closer and the little shelves take over the frame.\n\nMusic: Hip Hop 02 by Lily J (Mixkit).\n\n#WoodlandPhotography #FungiPhotography #NaturePhotography",
+      "permalink": "https://www.instagram.com/reel/Dg4L6j-p-Dk/"
+    },
+    {
+      "id": "17922134661258969",
+      "timestamp": "2026-12-13T15:36:54.000Z",
+      "caption": "The branches made a frame. The bend gave my eye somewhere to go. Three photos from the same stretch of river in Michigan.\n\nMusic: Sweet September by Arulo (Mixkit).\n\n#LandscapePhotography #MichiganPhotography #PhotographyTips",
+      "permalink": "https://www.instagram.com/reel/Dg5NvdPgtUF/"
     }
   ]
 }
