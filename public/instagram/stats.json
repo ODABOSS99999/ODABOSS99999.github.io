@@ -1,9 +1,9 @@
 {
   "version": 2,
   "account": "mcgowen_media",
-  "checkedAt": "2026-12-12T11:14:01.000Z",
-  "followers": 4843,
-  "posts": 521,
+  "checkedAt": "2026-12-13T03:02:31.000Z",
+  "followers": 4842,
+  "posts": 522,
   "followerGains": [
     {
       "date": "2026-09-17",
@@ -347,6 +347,10 @@
     },
     {
       "date": "2026-12-11",
+      "count": 2
+    },
+    {
+      "date": "2026-12-12",
       "count": 0
     }
   ],
@@ -938,6 +942,10 @@
     {
       "date": "2026-12-12T11:14:01.000Z",
       "count": 4843
+    },
+    {
+      "date": "2026-12-13T03:02:31.000Z",
+      "count": 4842
     }
   ],
   "trackedPosts": [
@@ -5170,6 +5178,18 @@
       "timestamp": "2026-12-12T10:48:54.000Z",
       "caption": "The fountain was the easy shot. The reflection made me stop. Four uncropped frames from UT Dallas at blue hour.",
       "permalink": "https://www.instagram.com/reel/Dg2H_HhP9em/"
+    },
+    {
+      "id": "18167374300552683",
+      "timestamp": "2026-12-12T13:12:56.000Z",
+      "caption": "I stayed low and waited. The birds did the rest. Three uncropped frames from one quiet stretch of grass.",
+      "permalink": "https://www.instagram.com/reel/Dg2YeD4hV-F/"
+    },
+    {
+      "id": "17957265822346317",
+      "timestamp": "2026-12-12T18:49:16.000Z",
+      "caption": "A little bit of autumn in the middle of December.\n\nNO AI TOOLS WERE USED!\n\n#FallColors #UTDallas #CampusPhotography #SonyAlpha #AutumnPhotography",
+      "permalink": "https://www.instagram.com/p/Dg2_DbBm02j/"
     }
   ]
 }
