@@ -59,7 +59,7 @@ export function enhanceBusinessArchitecture({scene,geo,mats,textures}:Model) {
  box('studio left walnut backplate',-4.8,3.32,-5.75,5.35,6.25,.09,M.edge);
  for(let x=-7.33;x<-2.1;x+=.21)box('studio walnut rib',x,3.32,-5.67,.13,6.22,.11,M.walnut);
  box('travertine show-wall inset',1.9,3.31,-5.75,7.8,5.98,.09,M.plaster);
- for(const x of [-1.96,5.79])box('satin brass inset border',x,3.31,-5.68,.031,5.98,.055,M.brass);
+ for(const x of [-1.96,5.79])box('satin brass inset border',x,3.31,-5.704,.031,5.98,.055,M.brass);
  box('continuous walnut presentation ledge',0,2.16,-5.30,15.35,.15,.58,M.walnut);
  box('warm art wash line',0,5.79,-5.48,15.25,.05,.052,light);
  box('concealed gallery light hood',0,5.88,-5.45,15.4,.16,.25,M.walnut);
