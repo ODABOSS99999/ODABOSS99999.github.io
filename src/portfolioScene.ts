@@ -10,7 +10,7 @@ const palettes={
  photography:{wall:0x292b30,side:0x171b21,floor:0x362e28,ceiling:0x1b1b1e,trim:0x14181b},
  business:{wall:0xd9d1bc,side:0xacb8ac,floor:0x8c715b,ceiling:0xe7e1d4,trim:0x43534c}
 };
-export function buildPortfolioScene(id:RoomId, loadPhoto?:(url:string, mat:T.MeshStandardMaterial)=>void,labels=true){
+export function buildPortfolioScene(id:RoomId, loadPhoto?:(url:string, mat:T.MeshBasicMaterial)=>void,labels=true){
  const scene=new T.Scene();scene.name=id+'-room';
  const p=palettes[id];
  scene.background=new T.Color(p.side);scene.fog=new T.Fog(p.side,25,43);
@@ -22,13 +22,13 @@ export function buildPortfolioScene(id:RoomId, loadPhoto?:(url:string, mat:T.Mes
  const attach=(obj:T.Object3D,target:string)=>{obj.userData.exhibit=target;hits.push(obj);return obj};
  const group=(name:string,x:number,y:number,z:number)=>{const o=new T.Group();o.name=name;o.position.set(x,y,z);scene.add(o);return o};
  const label=(title:string,subtitle:string,x:number,y:number,z:number,w:number,h:number,bg:string,fg:string,parent:T.Object3D=scene)=>{
-  const c=document.createElement('canvas');c.width=1024;c.height=512;const context=labels?c.getContext('2d'):null;
-  const m=mat(0xffffff);if(context){context.fillStyle=bg;context.fillRect(0,0,c.width,c.height);context.fillStyle=fg;context.textAlign='center';context.font='600 66px sans-serif';context.fillText(title,512,226,950);context.font='400 31px sans-serif';context.fillText(subtitle,512,323,950);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;textures.push(t);m.map=t;}
+  const c=document.createElement('canvas');c.width=Math.max(512,Math.min(3072,Math.round(512*w/h)));c.height=512;const context=labels?c.getContext('2d'):null;
+  const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});mats.push(m);if(context){context.fillStyle=bg;context.fillRect(0,0,c.width,c.height);context.fillStyle=fg;context.textAlign='center';context.font='600 116px sans-serif';context.fillText(title,c.width/2,229,c.width*.90);context.font='400 60px sans-serif';context.fillText(subtitle,c.width/2,345,c.width*.88);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;textures.push(t);m.map=t;}
   return box('sign:'+title,x,y,z,w,h,.018,m,parent);
  };
  const frame=(name:string,url:string,x:number,y:number,z:number,w:number,h:number,target:string,fr:number=0x2a221d,angle=0)=>{
   const g=group(name,x,y,z);g.rotation.y=angle;box('frame',0,0,0,w+.20,h+.20,.13,mat(fr),g);box('mat board',0,0,.08,w+.10,h+.10,.015,mat(0xf5ead5),g);
-  const photoMat=mat(0xd0c8b8);const photo=box('owner photograph',0,0,.095,w,h,.012,photoMat,g);photo.userData.source=url;loadPhoto?.(url,photoMat);attach(g,target);return g;
+  const photoMat=new T.MeshBasicMaterial({color:0xd0c8b8,toneMapped:false});mats.push(photoMat);const photo=box('owner photograph',0,0,.095,w,h,.012,photoMat,g);photo.userData.source=url;loadPhoto?.(url,photoMat);attach(g,target);return g;
  };
  const wall=mat(p.wall),side=mat(p.side),floor=mat(p.floor),trim=mat(p.trim,.22),ceiling=mat(p.ceiling);
  box('room floor',0,-.16,2,15.6,.32,21,floor);box('rear wall',0,3.25,-5.9,15.6,6.5,.25,wall);
