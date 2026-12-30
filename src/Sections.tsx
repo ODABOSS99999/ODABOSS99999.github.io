@@ -9,6 +9,8 @@ import EngineeringMentions from './EngineeringMentions';
 import MusicShelf from './MusicShelf';
 import ContactCard from './ContactCard';
 import BrandCollaborations from './BrandCollaborations';
+import { PortfolioRoomHeader, BusinessPortfolio } from './PortfolioRooms';
+const engineeringProjects=projects.filter(p=>['gameboy','filament','frc','printing','stem-teaching','vex','destination-imagination','mcgowen-library'].includes(p.id));
 export default function Sections({ section, navigate }: { section: SectionId; navigate: (id: SectionId|'library')=>void }) {
   const panel=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const el=panel.current;el?.showModal();const before=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{el?.close();document.body.style.overflow=before;};},[]);
@@ -16,6 +18,8 @@ export default function Sections({ section, navigate }: { section: SectionId; na
   const gallery = section==='favorites' ? photos.filter(p=>p.favorite) : photos;
 
   return <dialog ref={panel} className={`collection-panel${section==='contact' ? ' contact-card-panel' : ''}`} aria-labelledby="section-title" onCancel={e=>{e.preventDefault();navigate('library');}}><article className={`section-page section-${section}`}><div className="section-exit-rail">{section==='contact'?<button className="contact-card-close" aria-label="Exit Contact and return to library" onClick={()=>navigate('library')}>×</button>:<ExitSign className="section-exit" label={`Exit ${meta.title} and return to library`} onExit={()=>navigate('library')}/> }</div><div className="section-heading"><h1 tabIndex={-1} id="section-title">{section==='contact' ? 'Contact card' : meta.title}<span className="serif-dot">.</span></h1></div>
+    {['engineering','photography','business'].includes(section)&&<PortfolioRoomHeader section={section} navigate={navigate}/>}
+    {section==='business'&&<BusinessPortfolio navigate={navigate}/>}
 
     {section==='photography'&&<><BrandCollaborations/><InstagramFeed mode="portfolio"/><section id="favorite-posts" className="portfolio-favorites"><h2>Personal Favorites</h2><InstagramFeed mode="favorites"/></section><InstagramFeed mode="latest"/></>}
     {section==='favorites'&&<InstagramFeed mode="favorites"/>}
@@ -34,8 +38,8 @@ export default function Sections({ section, navigate }: { section: SectionId; na
     {(section==='photography'||section==='favorites')&&gallery.length>0&&<Gallery items={gallery} intimate={section==='favorites'}/>}
     {section==='published'&&<PublishedWork/>}
     {section==='music'&&<MusicShelf/>}
-    {section==='engineering'&&<details className="about-topics project-topics"><summary>Explore all {projects.length} projects</summary><nav className="about-index" aria-label="Project index">{projects.map(p=><button key={p.id} onClick={()=>{const project=panel.current?.querySelector<HTMLElement>(`#project-${p.id}`);project?.focus({preventScroll:true});project?.scrollIntoView({block:'start'});}}>{p.title}</button>)}</nav></details>}
-    {section==='engineering'&&projects.map(p=><section className="project" tabIndex={-1} id={`project-${p.id}`} key={p.id}><header className="project-heading">{p.logo&&<a className="project-logo" href={p.url} target="_blank" rel="noreferrer" aria-label={`Visit ${p.title}`}><img src={p.logo.src} width={p.logo.width} height={p.logo.height} alt={p.logo.alt} loading="lazy"/></a>}<h2>{p.title}</h2></header><p>{p.overview}</p>{p.role&&<><h3>My role</h3><p>{p.role}</p></>}{p.process&&<><h3>Process</h3><p>{p.process}</p></>}{p.tools&&<><h3>Tools</h3><p>{p.tools.join(' · ')}</p></>}{p.challenges&&<><h3>Challenges</h3><p>{p.challenges}</p></>}{p.outcomes&&<><h3>Outcomes</h3><p>{p.outcomes}</p></>}{p.url&&<a className="text-link" href={p.url} target="_blank" rel="noreferrer">View project ↗</a>}{p.images&&<Gallery items={p.images} previewLimit={6}/>}<EngineeringMentions projectId={p.id}/></section>)}
+    {section==='engineering'&&<details className="about-topics project-topics"><summary>Explore all {engineeringProjects.length} projects</summary><nav className="about-index" aria-label="Project index">{engineeringProjects.map(p=><button key={p.id} onClick={()=>{const project=panel.current?.querySelector<HTMLElement>(`#project-${p.id}`);project?.focus({preventScroll:true});project?.scrollIntoView({block:'start'});}}>{p.title}</button>)}</nav></details>}
+    {section==='engineering'&&engineeringProjects.map(p=><section className="project" tabIndex={-1} id={`project-${p.id}`} key={p.id}><header className="project-heading">{p.logo&&<a className="project-logo" href={p.url} target="_blank" rel="noreferrer" aria-label={`Visit ${p.title}`}><img src={p.logo.src} width={p.logo.width} height={p.logo.height} alt={p.logo.alt} loading="lazy"/></a>}<h2>{p.title}</h2></header><p>{p.overview}</p>{p.role&&<><h3>My role</h3><p>{p.role}</p></>}{p.process&&<><h3>Process</h3><p>{p.process}</p></>}{p.tools&&<><h3>Tools</h3><p>{p.tools.join(' · ')}</p></>}{p.challenges&&<><h3>Challenges</h3><p>{p.challenges}</p></>}{p.outcomes&&<><h3>Outcomes</h3><p>{p.outcomes}</p></>}{p.url&&<a className="text-link" href={p.url} target="_blank" rel="noreferrer">View project ↗</a>}{p.images&&<Gallery items={p.images} previewLimit={6}/>}<EngineeringMentions projectId={p.id}/></section>)}
     {section==='contact'&&<ContactCard navigate={navigate}/> }
     {section!=='contact'&&<div className="section-footer"><button className="text-link" onClick={()=>navigate(destinations[(destinations.findIndex(d=>d.id===section)+1)%destinations.length].id)}>Explore {destinations[(destinations.findIndex(d=>d.id===section)+1)%destinations.length].title} ↗</button></div>}
   </article></dialog>;

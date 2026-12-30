@@ -1,6 +1,6 @@
 import projectImages from './projectImages.json';
 import type { InstagramMetrics } from './instagramMetrics';
-export type SectionId = 'photography' | 'about' | 'favorites' | 'published' | 'engineering' | 'contact' | 'music';
+export type SectionId = 'photography' | 'about' | 'favorites' | 'published' | 'engineering' | 'contact' | 'music' | 'business';
 export type Photo = { id: string; src: string; width: number; height: number; alt: string; caption?: string; credit?: string; favorite?: boolean; note?: string; sourceUrl?: string; sourceLabel?: string; metrics?: InstagramMetrics };
 export type Publication = { title: string; publication: string; date?: string; role: string; url: string; thumbnail?: string; images?: (Photo & { cutline?: string })[] };
 export type Project = { url?: string; id: string; title: string; overview: string; role?: string; process?: string; tools?: string[]; challenges?: string; outcomes?: string; logo?: Photo; images?: Photo[] };
@@ -9,7 +9,8 @@ export const destinations: { id: SectionId; title: string; subtitle: string; num
   { id: 'about', title: 'About Me', subtitle: '', number: '02' },
   { id: 'favorites', title: 'Personal Favorites', subtitle: '', number: '03' },
   { id: 'published', title: 'Published Work', subtitle: '', number: '04' },
-  { id: 'engineering', title: 'Other Projects', subtitle: '', number: '05' },
+  { id: 'engineering', title: 'Engineering', subtitle: '', number: '05' },
+  { id: 'business', title: 'Business', subtitle: '', number: '08' },
   { id: 'contact', title: 'Contact', subtitle: '', number: '06' },
   { id: 'music', title: 'Music', subtitle: '', number: '07' },
 ];
