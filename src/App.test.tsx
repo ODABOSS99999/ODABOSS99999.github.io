@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App2D';
 import { destinations } from './content';
+import { isRoom } from './portfolioRoomConfig';
 import * as instagramMedia from './instagramMedia';
 
 const audio = vi.hoisted(() => ({ start: vi.fn(async () => {}), pause: vi.fn(async () => {}), volume: vi.fn(), dispose: vi.fn(async () => {}) }));
@@ -25,10 +26,12 @@ describe('library navigation', () => {
     expect(screen.queryByRole('banner')).toBeNull();
     await user.click(screen.getByRole('button',{name:destination.title}));
     await waitFor(()=>expect(location.pathname).toBe(`/${destination.id}`));
+    if(isRoom(destination.id))await user.click(await screen.findByRole('button',{name:'View full portfolio'}));
     // The first collection is loaded on demand and may need time to compile in tests.
-    const heading=await screen.findByRole('heading',{name:new RegExp(`^${destination.title}`),level:1},{timeout:5000});
+    const dialog=await screen.findByRole('dialog',{name:new RegExp(`^${destination.title}`)});
+    const heading=dialog.querySelector('#section-title');
     await waitFor(()=>expect(document.activeElement).toBe(heading));
-    await user.click(screen.getByRole('button',{name:`Exit ${destination.title} and return to library`}));
+    if(isRoom(destination.id)){await user.click(screen.getByRole('button',{name:`Close ${destination.title} exhibits and return to room`}));await user.click(screen.getByRole('link',{name:destination.id==='engineering'?'Previous room: Library':destination.id==='business'?'Next room: Library':'Previous room: Engineering'}));if(destination.id==='photography')await user.click(screen.getByRole('link',{name:'Previous room: Library'}));}else await user.click(screen.getByRole('button',{name:`Exit ${destination.title} and return to library`}));
     await waitFor(()=>expect(location.pathname).toBe('/'));
     await waitFor(()=>expect(document.activeElement).toBe(screen.getByRole('button',{name:'Explore'})));
   });
@@ -38,15 +41,20 @@ describe('library navigation', () => {
     expect([...nav.querySelectorAll('a')].map(a=>a.getAttribute('href'))).toEqual(['/engineering','/photography','/business']);
     await user.click(nav.querySelector('a[href="/business"]')!);
     await screen.findByRole('heading',{name:/^Business/,level:1});
-    expect(screen.getByRole('heading',{name:'McGowen Media'})).toBeTruthy();
+    expect(screen.getByRole('region',{name:'Business 3D room'})).toBeTruthy();
+    await user.click(await screen.findByRole('button',{name:'View full portfolio'}));
+    expect(await screen.findByRole('heading',{name:'McGowen Media'})).toBeTruthy();
   });
   it('opens a linked collection directly and supports browser Back',async()=>{
     const user=userEvent.setup();history.replaceState({},'', '/engineering');render(<App/>);
     await screen.findByRole('heading',{name:/^Engineering/,level:1});
+    await user.click(await screen.findByRole('button',{name:'View full portfolio'}));
+    await screen.findByRole('dialog',{name:/Engineering/});
     expect(document.querySelector('#project-rocketry')).toBeNull();
     expect(document.querySelector('#project-gameboy .engineering-mentions')).toBeTruthy();
     expect(document.querySelector('#project-filament')).toBeTruthy();
-    await user.click(screen.getByRole('button',{name:'Exit Engineering and return to library'}));
+    await user.click(screen.getByRole('button',{name:'Close Engineering exhibits and return to room'}));
+    await user.click(screen.getByRole('link',{name:'Previous room: Library'}));
     await act(async()=>history.back());
     await waitFor(()=>expect(location.pathname).toBe('/engineering'));
   });

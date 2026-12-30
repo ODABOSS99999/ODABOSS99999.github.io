@@ -11,13 +11,14 @@ import ContactCard from './ContactCard';
 import BrandCollaborations from './BrandCollaborations';
 import { PortfolioRoomHeader, BusinessPortfolio } from './PortfolioRooms';
 const engineeringProjects=projects.filter(p=>['gameboy','filament','frc','printing','stem-teaching','vex','destination-imagination','mcgowen-library'].includes(p.id));
-export default function Sections({ section, navigate }: { section: SectionId; navigate: (id: SectionId|'library')=>void }) {
+export default function Sections({ section, navigate, closeRoom }: { section: SectionId; navigate: (id: SectionId|'library')=>void; closeRoom?:()=>void }) {
+  const exit=closeRoom??(()=>navigate('library'));
   const panel=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const el=panel.current;el?.showModal();const before=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{el?.close();document.body.style.overflow=before;};},[]);
   const meta=destinations.find(d=>d.id===section)!;
   const gallery = section==='favorites' ? photos.filter(p=>p.favorite) : photos;
 
-  return <dialog ref={panel} className={`collection-panel${section==='contact' ? ' contact-card-panel' : ''}`} aria-labelledby="section-title" onCancel={e=>{e.preventDefault();navigate('library');}}><article className={`section-page section-${section}`}><div className="section-exit-rail">{section==='contact'?<button className="contact-card-close" aria-label="Exit Contact and return to library" onClick={()=>navigate('library')}>×</button>:<ExitSign className="section-exit" label={`Exit ${meta.title} and return to library`} onExit={()=>navigate('library')}/> }</div><div className="section-heading"><h1 tabIndex={-1} id="section-title">{section==='contact' ? 'Contact card' : meta.title}<span className="serif-dot">.</span></h1></div>
+  return <dialog ref={panel} className={`collection-panel${section==='contact' ? ' contact-card-panel' : ''}`} aria-labelledby="section-title" onCancel={e=>{e.preventDefault();exit();}}><article className={`section-page section-${section}`}><div className="section-exit-rail">{section==='contact'?<button className="contact-card-close" aria-label="Exit Contact and return to library" onClick={()=>navigate('library')}>×</button>:<ExitSign className="section-exit" label={closeRoom?`Close ${meta.title} exhibits and return to room`:`Exit ${meta.title} and return to library`} onExit={exit}/> }</div><div className="section-heading"><h1 tabIndex={-1} id="section-title">{section==='contact' ? 'Contact card' : meta.title}<span className="serif-dot">.</span></h1></div>
     {['engineering','photography','business'].includes(section)&&<PortfolioRoomHeader section={section} navigate={navigate}/>}
     {section==='business'&&<BusinessPortfolio navigate={navigate}/>}
 
