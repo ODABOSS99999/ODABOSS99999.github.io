@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {buildPortfolioScene,ownPhotos} from './portfolioScene';
 import {adjacentRoom,roomDetails} from './portfolioRoomConfig';
 import type {RoomId} from './portfolioRoomConfig';
+import {cameraTarget,photoExhibits,photoTarget} from './photographyExhibits';
 import * as T from 'three';
 describe('three-dimensional portfolio rooms',()=>{
  it.each(['engineering','photography','business'] as RoomId[])('constructs a real architectural room with clickable exhibits: %s',room=>{
@@ -9,7 +10,7 @@ describe('three-dimensional portfolio rooms',()=>{
   const names:string[]=[];m.scene.traverse(o=>names.push(o.name));
   for(const n of ['room floor','rear wall','left wall','right wall','ceiling'])expect(names).toContain(n);
   expect(m.geo.length).toBeGreaterThan(30);expect(m.hits.length).toBeGreaterThanOrEqual(3);expect(photos.length).toBeGreaterThanOrEqual(2);
-  const targets=m.hits.map(x=>x.userData.exhibit);for(const e of roomDetails[room].exhibits)expect(targets).toContain(e.target);
+  const targets=m.hits.map(x=>x.userData.exhibit);if(room==='photography'){for(const e of photoExhibits)expect(targets).toContain(photoTarget(e.id));expect(targets).toContain(cameraTarget)}else for(const e of roomDetails[room].exhibits)expect(targets).toContain(e.target);
   expect(photos.every(x=>[...ownPhotos.gallery,...ownPhotos.brand,...ownPhotos.projects].includes(x))).toBe(true);
   m.geo.forEach(g=>g.dispose());m.mats.forEach(x=>x.dispose());
  });
