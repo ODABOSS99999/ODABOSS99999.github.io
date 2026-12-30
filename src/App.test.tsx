@@ -32,14 +32,21 @@ describe('library navigation', () => {
     await waitFor(()=>expect(location.pathname).toBe('/'));
     await waitFor(()=>expect(document.activeElement).toBe(screen.getByRole('button',{name:'Explore'})));
   });
+  it('exposes three direct portfolio-room links',async()=>{
+    history.replaceState({},'', '/');const user=userEvent.setup();render(<App/>);
+    const nav=screen.getByRole('navigation',{name:'Choose a portfolio room'});
+    expect([...nav.querySelectorAll('a')].map(a=>a.getAttribute('href'))).toEqual(['/engineering','/photography','/business']);
+    await user.click(nav.querySelector('a[href="/business"]')!);
+    await screen.findByRole('heading',{name:/^Business/,level:1});
+    expect(screen.getByRole('heading',{name:'McGowen Media'})).toBeTruthy();
+  });
   it('opens a linked collection directly and supports browser Back',async()=>{
     const user=userEvent.setup();history.replaceState({},'', '/engineering');render(<App/>);
-    await screen.findByRole('heading',{name:/^Other Projects/,level:1});
-    expect(document.querySelector('#project-rocketry .engineering-mentions')).toBeTruthy();
+    await screen.findByRole('heading',{name:/^Engineering/,level:1});
+    expect(document.querySelector('#project-rocketry')).toBeNull();
     expect(document.querySelector('#project-gameboy .engineering-mentions')).toBeTruthy();
-    expect(screen.getByRole('heading',{name:'Curious about rockets? Start here.'})).toBeTruthy();
-    expect(screen.getByRole('link',{name:'Explore Comet Rocketry'}).getAttribute('href')).toBe('https://www.aiaautd.org/comet-rocketry');
-    await user.click(screen.getByRole('button',{name:'Exit Other Projects and return to library'}));
+    expect(document.querySelector('#project-filament')).toBeTruthy();
+    await user.click(screen.getByRole('button',{name:'Exit Engineering and return to library'}));
     await act(async()=>history.back());
     await waitFor(()=>expect(location.pathname).toBe('/engineering'));
   });

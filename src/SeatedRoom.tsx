@@ -10,7 +10,7 @@ type Props={soundEffect?:(effect:'ring'|'pickup'|'whoosh')=>void;navigate:(id:Se
 const mobilePages: {id:SectionId;label:string}[] = [
  {id:'photography',label:'Photography'},
  {id:'about',label:'About Me'},
- {id:'engineering',label:'Other Projects'},
+ {id:'engineering',label:'Engineering'},
  {id:'published',label:'Published Work'},
 ];
 export default function SeatedRoom(props:Props){
@@ -30,7 +30,7 @@ export default function SeatedRoom(props:Props){
  const [welcomeOpen,setWelcomeOpen]=useState(()=>{try{return location.pathname==='/'&&!localStorage.getItem('mcgowen-room-visited');}catch{return location.pathname==='/';}});
  function dismissWelcome(){try{localStorage.setItem('mcgowen-room-visited','1');}catch{/* Storage may be unavailable. */}setWelcomeOpen(false);requestAnimationFrame(()=>objectsTrigger.current?.focus({preventScroll:true}));}
  useEffect(()=>{if(!objectsOpen)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setObjectsOpen(false);objectsTrigger.current?.focus();}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[objectsOpen]);
- const objectNames:Record<SectionId,string>={photography:'Camera: portfolio and galleries',about:'Books / portrait: About Me, experience and skills',favorites:'Framed prints: favorite photographs and personal notes',published:'Newspaper: published work and photography credits',engineering:'Other Projects · rocket & Game Boy',contact:'Telephone: contact details',music:'Records: listening activity and album collection'};
+ const objectNames:Record<SectionId,string>={photography:'Camera: portfolio and galleries',about:'Books / portrait: About Me, experience and skills',favorites:'Framed prints: favorite photographs and personal notes',published:'Newspaper: published work and photography credits',engineering:'Engineering: design and prototyping',business:'Business: entrepreneurship and client work',contact:'Telephone: contact details',music:'Records: listening activity and album collection'};
  const actions:{id:string;label:string;tip?:string}[]=[...destinations.map(d=>({id:d.id,label:d.title,tip:objectNames[d.id]})),{id:'stats',label:'Instagram statistics'},{id:'recommendations',label:'Client testimonials'},{id:'lamp',label:'Darkroom'},...(props.motion&&!reducedMotion&&ready?[{id:'ladder',label:'Start the butler’s shelf tour'}]:[]),{id:'record',label:(props.soundEnabled??props.playing)?'Record player · Stop music':'Record player · Play music'}];
  const groups = [
   { title: 'Pages', items: actions.filter(action => action.id !== 'lamp' && action.id !== 'record' && action.id !== 'ladder') },
