@@ -5,7 +5,7 @@ import type {RoomId} from './portfolioRoomConfig';
 import * as T from 'three';
 describe('three-dimensional portfolio rooms',()=>{
  it.each(['engineering','photography','business'] as RoomId[])('constructs a real architectural room with clickable exhibits: %s',room=>{
-  const photos:string[]=[];const m=buildPortfolioScene(room,(url)=>photos.push(url),false);
+  const photos:string[]=[];const m=buildPortfolioScene(room,(url,material)=>{photos.push(url);expect(material.type).toBe('MeshBasicMaterial');expect(material.toneMapped).toBe(false)},false);
   const names:string[]=[];m.scene.traverse(o=>names.push(o.name));
   for(const n of ['room floor','rear wall','left wall','right wall','ceiling'])expect(names).toContain(n);
   expect(m.geo.length).toBeGreaterThan(30);expect(m.hits.length).toBeGreaterThanOrEqual(3);expect(photos.length).toBeGreaterThanOrEqual(2);
