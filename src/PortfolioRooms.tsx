@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import type { SectionId } from './content';
-import BrandCollaborations from './BrandCollaborations';
+import BusinessExhibits from './BusinessExhibits';
 import './portfolioRooms.css';
 import './immersiveRooms.css';
 import { adjacentRoom,roomDetails,isRoom } from './portfolioRoomConfig';
@@ -34,5 +34,5 @@ export function PortfolioRoomHeader({section,navigate}:{section:SectionId;naviga
  return <div className={'portfolio-room-header room-'+room.id}><div className="room-sign"><Icon room={room.id}/><div><p className="eyebrow">ROOM {room.index} · {room.subtitle}</p><p>{room.description}</p></div></div><nav aria-label="Switch portfolio room"><a href="/" onClick={e=>open(e,'library',navigate)}>← Library</a>{rooms.map(r=><a key={r.id} href={'/'+r.id} aria-current={section===r.id?'page':undefined} onClick={e=>open(e,r.id,navigate)}>{r.title}</a>)}</nav></div>;
 }
 export function BusinessPortfolio({navigate}:{navigate:Navigate}) {
- return <div className="business-portfolio"><section><p className="eyebrow">CREATIVE BUSINESS · ENTREPRENEURSHIP</p><h2>Building businesses around the things I make.</h2><p>My experience connects commercial photography, customer relationships and hands-on operations.</p></section><div className="business-metrics"><div><strong>20+</strong><span>Brands photographed</span></div><div><strong>30+</strong><span>3D-printing orders fulfilled</span></div></div><section id="business-media"><p className="eyebrow">01 · CREATIVE SERVICES</p><h2>McGowen Media</h2><p>Independent commercial photography since 2023. Product photos, live events and recurring client relationships, with lighting, shooting, editing and delivery managed end to end.</p><BrandCollaborations/><a className="text-link" href="/photography" onClick={e=>open(e,'photography',navigate)}>Photography portfolio ↗</a></section><section id="business-printing"><p className="eyebrow">02 · ENTREPRENEURSHIP</p><h2>CPRINTABL3S</h2><p>I founded and operated a 3D-printing service from 2023 to 2025, producing custom parts for science-fair projects, maintaining printers and fulfilling customer orders.</p><a className="text-link" href="/engineering" onClick={e=>open(e,'engineering',navigate)}>Engineering portfolio ↗</a></section><section id="business-campus"><p className="eyebrow">03 · MARKETING & MEDIA</p><h2>Media at UT Dallas</h2><p>I photograph for The Mercury and contribute to student organization marketing and media.</p><a className="text-link" href="/published" onClick={e=>open(e,'published',navigate)}>View published work ↗</a></section><a className="text-link" href="/contact" onClick={e=>open(e,'contact',navigate)}>Get in touch ↗</a></div>;
+ return <BusinessExhibits navigate={navigate}/>;
 }
